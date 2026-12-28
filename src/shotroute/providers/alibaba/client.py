@@ -5,8 +5,10 @@ from typing import Any
 from urllib.parse import quote
 
 from ..common.http import ProviderError, request_json
+from ..common.media import FIRST_FRAME, REFERENCE_IMAGE, ImageInput, validate_image_sources, validate_media
 
 WAN27_PREFIX = "wan2.7-t2v"
+WAN27_R2V_MODELS = {"wan2.7-r2v", "wan2.7-r2v-2026-06-12"}
 WAN3_MODELS = {"wan3.0-video", "wan3.0-video-prime"}
 HAPPYWAN_MODELS = {"happywan", "happywan-prime", "happywan-prime-us"}
 LEGACY_T2V_MODELS = {
@@ -110,17 +112,72 @@ def _body(model: str, prompt: str, *, duration: int, ratio: str, resolution: str
     return {"model": model, "input": {"prompt": prompt}, "parameters": parameters}
 
 
-def submit(model: str, prompt: str, *, duration: int, ratio: str, resolution: str | None, audio: bool) -> dict[str, Any]:
+def validate_image_roles(model: str, roles: tuple[str, ...], *, region: str | None = None) -> None:
+    name = model.lower()
+    if name in WAN27_R2V_MODELS:
+        if (region or get_info()["region"]) not in {"cn-beijing", "ap-southeast-1"}:
+            raise ProviderError("Wan 2.7 R2V image input is documented for Beijing and Singapore")
+        validate_media(model, roles, max_references=5, combined=True, require_reference=True)
+    elif name in WAN3_MODELS or name in HAPPYWAN_MODELS:
+        limit = 50 if name in HAPPYWAN_MODELS else 10
+        validate_media(model, roles, max_references=limit)
+    elif roles:
+        raise ProviderError(f"{model} has no supported image-input mode in ShotRoute")
+
+
+def _image_body(
+    model: str, prompt: str, *, duration: int, ratio: str, resolution: str | None, audio: bool,
+    images: tuple[ImageInput, ...],
+) -> dict[str, Any]:
+    roles = tuple(image.role for image in images)
+    validate_image_roles(model, roles)
+    validate_image_sources(images, extra_schemes=("oss",))
+    name = model.lower()
+    if name in WAN27_R2V_MODELS:
+        if not 2 <= duration <= 15:
+            raise ProviderError("Wan 2.7 R2V image-only duration must be 2-15 seconds.")
+        if not audio:
+            raise ProviderError("Wan 2.7 R2V does not expose a silent-output switch.")
+        tier = (resolution or "1080P").upper()
+        if tier not in {"720P", "1080P"}:
+            raise ProviderError("Wan 2.7 R2V resolution must be 720P or 1080P.")
+        params: dict[str, Any] = {"duration": duration, "resolution": tier, "prompt_extend": True}
+        if FIRST_FRAME not in roles:
+            if ratio not in {"16:9", "9:16", "1:1", "4:3", "3:4"}:
+                raise ProviderError("Wan 2.7 R2V ratio must be 16:9, 9:16, 1:1, 4:3, or 3:4 when no first frame is set.")
+            params["ratio"] = ratio
+        body = {"model": model, "input": {"prompt": prompt}, "parameters": params}
+    else:
+        body = _body(model, prompt, duration=duration, ratio=ratio, resolution=resolution, audio=audio)
+        if name in HAPPYWAN_MODELS and REFERENCE_IMAGE in roles:
+            body["parameters"]["reference_task_type"] = "reference"
+    body["input"]["media"] = [{"type": image.role, "url": image.url} for image in images]
+    return body
+
+
+def submit(
+    model: str, prompt: str, *, duration: int, ratio: str, resolution: str | None, audio: bool,
+    images: tuple[ImageInput, ...] = (),
+) -> dict[str, Any]:
+    if not images and model.lower() in WAN27_R2V_MODELS:
+        validate_image_roles(model, ())
+    options = {"duration": duration, "ratio": ratio, "resolution": resolution, "audio": audio}
+    if images:
+        body = _image_body(model, prompt, **options, images=images)
+    else:
+        body = _body(model, prompt, **options)
     key, base = _config()
     result = request_json(
         f"{base}/api/v1/services/aigc/video-generation/video-synthesis",
         method="POST",
         headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "X-DashScope-Async": "enable"},
-        body=_body(model, prompt, duration=duration, ratio=ratio, resolution=resolution, audio=audio),
+        body=body, **({"redact_media": True} if images else {}),
     )
     output = result.get("output") or {}
     task_id = output.get("task_id")
     if not task_id:
+        if images:
+            raise ProviderError("Alibaba image response did not include output.task_id")
         raise ProviderError(f"Alibaba response did not include output.task_id: {result}")
     return {"task_id": task_id, "status": output.get("task_status", "PENDING"), "request_id": result.get("request_id")}
 

@@ -6,6 +6,10 @@ import re
 from pathlib import Path
 from typing import Any
 
+from ..providers import alibaba, bytedance
+from ..providers.common.http import ProviderError
+from ..providers.common.media import input_mode
+
 CATALOG_PATH = Path(__file__).resolve().parents[1] / "model_catalog.json"
 
 
@@ -108,6 +112,19 @@ def _price(model: dict[str, Any], region: str, resolution: str) -> tuple[str, fl
     return (price["currency"], float(amount)) if amount is not None else None
 
 
+def _image_price(
+    model: dict[str, Any], region: str, resolution: str, duration: int, ratio: str,
+) -> tuple[str, float] | None:
+    pricing = model.get("image_pricing", {})
+    regional = pricing.get("by_region", {}).get(region)
+    if regional and resolution in regional["per_second"]:
+        return regional["currency"], float(regional["per_second"][resolution])
+    if (duration, ratio) == (pricing.get("duration"), pricing.get("ratio")):
+        if resolution in pricing.get("per_example", {}):
+            return pricing["currency"], float(pricing["per_example"][resolution]) / duration
+    return None
+
+
 def route_shot(
     description: str,
     *,
@@ -119,6 +136,8 @@ def route_shot(
     usd_to_cny: float | None = None,
     cny_to_usd: float | None = None,
     alibaba_region: str | None = None,
+    media_roles: tuple[str, ...] = (),
+    ratio: str = "16:9",
 ) -> dict[str, Any]:
     if duration <= 0:
         raise ValueError("duration must be positive")
@@ -133,6 +152,7 @@ def route_shot(
     else:
         raise ValueError("risk must be auto, low, medium, or high")
 
+    mode = input_mode(media_roles)
     catalog = load_catalog()
     alibaba_region = alibaba_region or os.environ.get("SHOTROUTE_ALIBABA_REGION", "cn-beijing")
     if usd_to_cny is None and os.environ.get("SHOTROUTE_USD_TO_CNY"):
@@ -142,11 +162,23 @@ def route_shot(
 
     candidates: list[dict[str, Any]] = []
     excluded: list[dict[str, str]] = []
+    unpriced: list[dict[str, Any]] = []
     for model in catalog["models"]:
-        if "text-to-video" not in model.get("task_types", []) or resolution not in model.get("resolutions", []):
+        if resolution not in model.get("resolutions", []):
+            continue
+        if media_roles:
+            try:
+                if model["provider"] == "alibaba":
+                    alibaba.validate_image_roles(model["model_id"], media_roles, region=alibaba_region)
+                else:
+                    bytedance.validate_image_roles(model["model_id"], media_roles)
+            except ProviderError as exc:
+                excluded.append({"model": model["model_id"], "reason": str(exc)})
+                continue
+        elif "text-to-video" not in model.get("task_types", []):
             continue
         duration_choices = model.get("duration_choices")
-        duration_range = model.get("duration_range")
+        duration_range = (model.get("image_duration_range") if media_roles else None) or model.get("duration_range")
         if duration_choices and duration not in duration_choices:
             excluded.append({"model": model["model_id"], "reason": f"不支持 {duration} 秒时长"})
             continue
@@ -156,9 +188,18 @@ def route_shot(
         if audio_mode != "any" and audio_mode not in model.get("audio_modes", []):
             excluded.append({"model": model["model_id"], "reason": f"音频模式不支持 {audio_mode}"})
             continue
-        price = _price(model, alibaba_region, resolution)
+        item = {
+            "provider": model["provider"], "family": model["family"], "model": model["model_id"],
+            "resolution": resolution, "audio_mode": audio_mode, "duration_seconds": duration,
+            "quality_evidence": model.get("quality_evidence", "unknown"),
+        }
+        price = (_image_price(model, alibaba_region, resolution, duration, ratio)
+                 if media_roles else _price(model, alibaba_region, resolution))
         if price is None:
-            excluded.append({"model": model["model_id"], "reason": f"{resolution} 的官方单价未收录"})
+            if media_roles:
+                unpriced.append({**item, "estimated_single_attempt_cost": None, "price_status": "image_mode_unverified"})
+            else:
+                excluded.append({"model": model["model_id"], "reason": f"{resolution} 的官方单价未收录"})
             continue
         source_currency, per_second = price
         multiplier = 1.0
@@ -168,19 +209,32 @@ def route_shot(
             elif source_currency == "CNY" and currency == "USD" and cny_to_usd:
                 multiplier = cny_to_usd
             else:
-                excluded.append({"model": model["model_id"], "reason": f"价格为 {source_currency}，目标货币为 {currency}；未配置转换汇率"})
+                if media_roles:
+                    unpriced.append({**item, "estimated_single_attempt_cost": None, "price_status": "fx_required",
+                                     "source_currency": source_currency, "source_estimate": round(per_second * duration, 4),
+                                     "price_source": model["image_pricing"]["source"],
+                                     "price_basis": model["image_pricing"]["basis"]})
+                else:
+                    excluded.append({"model": model["model_id"], "reason": f"价格为 {source_currency}，目标货币为 {currency}；未配置转换汇率"})
                 continue
+        evidence = model["image_pricing"] if media_roles else {}
         candidates.append({
-            "provider": model["provider"], "family": model["family"], "model": model["model_id"],
-            "resolution": resolution, "audio_mode": audio_mode, "duration_seconds": duration, "price_per_second": per_second,
-            "source_currency": source_currency, "fx_rate": multiplier,
-            "estimated_single_attempt_cost": round(per_second * multiplier * duration, 4),
-            "currency": currency, "price_source": model["price_source"], "price_note": model.get("price_note"), "price_basis": model.get("price_basis"),
-            "quality_evidence": model.get("quality_evidence", "unknown"),
+            **item, "price_per_second": per_second, "source_currency": source_currency, "fx_rate": multiplier,
+            "estimated_single_attempt_cost": round(per_second * multiplier * duration, 4), "currency": currency,
+            "price_source": evidence["source"] if media_roles else model["price_source"],
+            "price_note": model.get("price_note"), "price_basis": evidence.get("basis") if media_roles else model.get("price_basis"),
         })
     candidates.sort(key=lambda item: (item["estimated_single_attempt_cost"], item["provider"], item["model"]))
     selected = candidates[0] if candidates else None
     policy = {"low": "budget_candidate", "medium": "short_trial_first", "high": "split_then_trial"}[risk]
+    if media_roles:
+        return {
+            "risk": assessment, "policy": policy if selected or risk != "low" else "confirm_image_pricing",
+            "input_mode": mode, "selected": selected, "alternatives": candidates[1:] + unpriced, "excluded": excluded,
+            "estimate_note": "只比较有适用图片任务价格证据且可换算币种的候选；不套用文生视频价格。",
+            "quality_note": "候选是目录中的本地兼容项，不证明账户权限或画质。",
+            "catalog_updated": catalog.get("catalog_updated"),
+        }
     return {
         "risk": assessment, "policy": policy, "selected": selected,
         "alternatives": candidates[1:], "excluded": excluded,

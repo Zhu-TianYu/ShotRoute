@@ -25,8 +25,27 @@ Use the SEALCaM fields to plan and review shots. For a full production script, p
 9. **画面风格 / Visual treatment:** specify medium, texture, color, and visible text or effects only as needed. Move precise text, interfaces, and other fragile elements to post when suitable.
 10. **音频 / Audio:** check dialogue text, speaker, voice, delivery, rate, emotion, music, sound effects, and sync points. Identify language and time windows for on-camera lines; distinguish generated sound, silent generation, and post-production sound. Do not add speech or music to a silent shot.
 11. **转场 / Transition:** state how the shot begins, ends, and connects to the next; note the terminal state for the last shot.
-12. **连续性 / Continuity:** state what persists and what changes in subjects, props, positioning, eyelines, movement, light, and sound.
+12. **连续性 / Continuity:** give the transition from the previous shot, picture reference role and source if any, and what persists or changes in subjects, props, positioning, eyelines, movement, light, and sound.
 13. **改编约束 / Adaptation constraints:** note applicable keep/replace/adjust/remove decisions, or state that no adaptation is required. Do not invent details purportedly observed in an unavailable reference or supplied as fact.
+
+## Plan cuts and picture references
+
+Decide the edit first: does this shot need to open on the **same image** as the previous shot's actual cut point? Continuous screen action alone does not mean it needs the same opening image. After the three-column table, list shots with a continuity dependency or picture reference. Use `Shot ID | transition | image role | source | retain/change` as a compact handoff, not as a fourth table column.
+
+| Transition | Image role | Planning rule |
+| --- | --- | --- |
+| Continue from the same image | `first_frame` | Use a clean frame at the actual edit-out point of the selected previous take. Record its shot ID, take, and timecode once known. If the take or edit-out is pending, mark the frame pending; do not assume the last frame of the generated clip is the edit-out frame. Describe the motion direction and pace that continue from that state. |
+| Cut to a different angle or shot size in the same scene | `reference_image` when available; do not lock the previous image as `first_frame` | Prefer a clean reusable scene, character, wardrobe, or prop reference, or use a clear frame from the previous take for specific state. Say what to retain (layout, light direction, hand/prop state, eyeline or screen direction) and what changes (camera position, angle, shot size, opening composition). This also applies to a cut on the same action. |
+| Change time or location | `reference_image` for recurring elements, otherwise `none` | Do not use the previous image to lock the first frame. Reuse only relevant character or prop references; use a new location or lighting reference if available. |
+
+Assign reusable asset IDs such as `CHAR-01`, `SCENE-01`, and `PROP-01` once per project. Attach only relevant assets. Mark missing references as pending and describe the visual requirements in words; do not claim an image was created, extracted, or attached unless it was. A shot that needs a pending edit-out frame waits for the selected take; a shot using only available shared references can be generated independently. Label images used only to write the prompt as **writing only**, not provider input.
+
+Example (alternative transitions for the same follow-on shot):
+
+- `S03 | continue on the same image | first_frame | S02 selected take, edit-out timecode pending | continue the same downward handle movement`.
+- `S03 | cut from medium shot to insert | reference_image | SCENE-01, PROP-01 | retain the same door, warm light from frame left, and right hand on the lever; open in a tight side-on close-up`.
+
+The second prompt can read: `门把手侧面特写。黄铜把手装在深绿木门上，暖光从画面左侧照入。开镜时右手已握住把手，延续上一镜动作向下压；镜头固定，始终保持特写。画面不出现字幕或文字。` Keep file paths, timecodes, and attachment instructions outside the prompt. Only add provider image-number references to the handoff prompt once the actual attachment order is known.
 
 ## Compile one prompt per shot
 
@@ -58,4 +77,4 @@ Example for one shot in a larger plan:
 
 剪辑备注：取前 4 秒；雨声在后期加入。备注不进入提示词。
 
-Before delivery, verify shot IDs, edit and generation durations, continuity, camera and subject motion, and audio intended for generation. Present story plans in exactly three columns: `镜头`, `可直接复制的提示词`, and `风险难度`. In each risk cell, write `低｜…`, `中｜…`, or `高｜…` and name the actual motion, interaction, continuity, or detail that drives the level. Assess risk from the shot requirements; do not select a level without a reason. Check that every row contains the complete prompt, spoken dialogue when applicable, and the no-subtitle/no-on-screen-text direction.
+Before delivery, verify shot IDs, edit and generation durations, continuity, camera and subject motion, and audio intended for generation. Check that every cut specifies its new composition, every first-frame dependency names its source, and pending references are distinguished from available ones. Present story plans in exactly three columns: `镜头`, `可直接复制的提示词`, and `风险难度`. In each risk cell, write `低｜…`, `中｜…`, or `高｜…` and name the actual motion, interaction, continuity, or detail that drives the level. Assess risk from the shot requirements; do not select a level without a reason. Check that every row contains the complete prompt, spoken dialogue when applicable, and the no-subtitle/no-on-screen-text direction.

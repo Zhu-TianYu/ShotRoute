@@ -11,13 +11,18 @@ class ProviderError(RuntimeError):
     pass
 
 
-def request_json(url: str, *, method: str, headers: dict[str, str], body: dict[str, Any] | None = None) -> dict[str, Any]:
+def request_json(
+    url: str, *, method: str, headers: dict[str, str], body: dict[str, Any] | None = None,
+    redact_media: bool = False,
+) -> dict[str, Any]:
     data = None if body is None else json.dumps(body, ensure_ascii=False).encode("utf-8")
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
     try:
         with urllib.request.urlopen(req, timeout=90) as response:
             payload = response.read()
     except urllib.error.HTTPError as exc:
+        if redact_media:
+            raise ProviderError(f"HTTP {exc.code} from provider while submitting images") from None
         detail = exc.read().decode("utf-8", errors="replace")
         raise ProviderError(f"HTTP {exc.code} from provider: {detail[:2000]}") from exc
     except urllib.error.URLError as exc:
@@ -29,6 +34,8 @@ def request_json(url: str, *, method: str, headers: dict[str, str], body: dict[s
     if not isinstance(result, dict):
         raise ProviderError("Provider returned an unexpected JSON shape")
     if result.get("code") and not result.get("output"):
+        if redact_media:
+            raise ProviderError("Provider rejected the image request")
         raise ProviderError(f"Provider error {result['code']}: {result.get('message', 'request failed')}")
     return result
 

@@ -1,8 +1,20 @@
 {
   "schema_version": 1,
   "catalog_updated": "2026-12-28",
-  "scope": "text-to-video, no reference media",
+  "scope": "text-to-video and image-only capability and pricing evidence",
   "models": [
+    {
+      "provider": "alibaba",
+      "family": "wan",
+      "model_id": "wan2.7-r2v",
+      "image_pricing": {"by_region": {"cn-beijing": {"currency": "CNY", "per_second": {"720P": 0.6, "1080P": 1.0}}}, "source": "https://help.aliyun.com/en/model-studio/model-pricing", "basis": "official image-only output seconds; Beijing list price before promotions"},
+      "task_types": ["reference-image-to-video"],
+      "resolutions": ["720P", "1080P"],
+      "duration_range": [2, 15],
+      "audio_modes": ["with"],
+      "quality_evidence": "not_evaluated",
+      "capability_source": "https://help.aliyun.com/zh/model-studio/wan-video-to-video-api-reference"
+    },
     {
       "provider": "alibaba",
       "family": "wan",
@@ -268,6 +280,7 @@
       "provider": "alibaba",
       "family": "wan",
       "model_id": "wan3.0-video",
+      "image_pricing": {"by_region": {"cn-beijing": {"currency": "CNY", "per_second": {"480P": 0.3, "720P": 0.6, "1080P": 1.2}}}, "source": "https://help.aliyun.com/en/model-studio/model-pricing", "basis": "official image-only output seconds; Beijing list price before promotions"},
       "task_types": [
         "text-to-video"
       ],
@@ -317,6 +330,7 @@
       "provider": "alibaba",
       "family": "wan",
       "model_id": "wan3.0-video-prime",
+      "image_pricing": {"by_region": {"cn-beijing": {"currency": "CNY", "per_second": {"480P": 0.45, "720P": 0.9, "1080P": 1.8}}}, "source": "https://help.aliyun.com/en/model-studio/model-pricing", "basis": "official image-only output seconds; Beijing list price before promotions"},
       "task_types": [
         "text-to-video"
       ],
@@ -366,6 +380,7 @@
       "provider": "alibaba",
       "family": "happywan",
       "model_id": "happywan",
+      "image_pricing": {"by_region": {"cn-beijing": {"currency": "CNY", "per_second": {"480P": 0.3, "720P": 0.6, "1080P": 1.2}}}, "source": "https://help.aliyun.com/en/model-studio/model-pricing", "basis": "official image-only output seconds; Beijing list price before promotions"},
       "task_types": [
         "text-to-video"
       ],
@@ -415,6 +430,7 @@
       "provider": "alibaba",
       "family": "happywan",
       "model_id": "happywan-prime",
+      "image_pricing": {"by_region": {"cn-beijing": {"currency": "CNY", "per_second": {"480P": 0.45, "720P": 0.9, "1080P": 1.8, "4K": 3.3}}}, "source": "https://help.aliyun.com/en/model-studio/model-pricing", "basis": "official image-only output seconds; Beijing list price before promotions"},
       "task_types": [
         "text-to-video"
       ],
@@ -503,6 +519,7 @@
       "provider": "bytedance",
       "family": "seedance",
       "model_id": "dreamina-seedance-2-6-261215",
+      "image_pricing": {"ratio": "16:9", "duration": 5, "currency": "USD", "per_example": {"720P": 1.264, "1080P": 3.11, "4K": 5.054}, "source": "https://docs.byteplus.com/en/docs/ModelArk/model-pricing?redirect=1", "basis": "official five-second 16:9 no-video-input example, before promotions"},
       "task_types": [
         "text-to-video"
       ],
@@ -532,6 +549,8 @@
       "provider": "bytedance",
       "family": "seedance",
       "model_id": "dreamina-seedance-2-6-flash-261215",
+      "image_pricing": {"ratio": "16:9", "duration": 5, "currency": "USD", "per_example": {"720P": 0.508, "1080P": 1.021}, "source": "https://docs.byteplus.com/en/docs/ModelArk/model-pricing?redirect=1", "basis": "official five-second 16:9 no-video-input example, before promotions"},
+      "image_duration_range": [4, 30],
       "task_types": [
         "text-to-video"
       ],
@@ -595,6 +614,7 @@
       "provider": "bytedance",
       "family": "seedance",
       "model_id": "dreamina-seedance-2-5-flash-261115",
+      "image_duration_range": [4, 30],
       "task_types": [
         "text-to-video"
       ],

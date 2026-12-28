@@ -22,6 +22,8 @@ Call the [ShotRoute Skill](skills/shotroute/SKILL.md) once: `$shotroute` in Code
 
 Story plans arrive in one three-column table: shot, copy-ready prompt, and risk difficulty. Prompts include spoken dialogue and relevant sound by default, with no subtitles or on-screen text in the picture. Each risk cell gives the low, medium, or high level and the concrete reason. Prompts cover the subject and setting, composition, action, camera, lighting, and closing image.
 
+For connected shots, the plan separates **continuing from the exact previous image** (use the selected edit-out frame as the next first frame) from **cutting to a new composition** (use character, scene, or prop images as references, not as the first frame). The [reference plan](skills/shotroute/references/storyboard-video.md#plan-cuts-and-picture-references) sits outside the prompt table. [Provider input mappings](docs/provider-api-contracts.md#picture-inputs-for-manual-handoff--手动交接的图片输入) apply to both manual and CLI handoff.
+
 ## Install by asking your agent
 
 Open **Codex or Claude Code** in the project where you want to use ShotRoute. Copy the paragraph below into chat. The agent handles the platform-specific steps; you don't need to run an installer script.
@@ -88,6 +90,27 @@ shotroute shot wait ./bus-stop-demo shot-01
 
 For a CNY/USD comparison, supply a current rate with `--fx-usd-to-cny` or `--fx-cny-to-usd`, or use the matching environment variable in [`.env.example`](.env.example). Without a rate, candidates in the other currency are not ranked. Estimates use dated list prices for one attempt, not a billing quote; they exclude retries, discounts, and input-media fees.
 
+## Continue or cut between shots with images
+
+Add the source and destination shots first. For a continuation, download the selected source take with `shot wait` or `shot download`. If `s01` has several downloaded takes, also pass `--attempt <take-id>`; check IDs with `shot show`. For a cut, attach reusable images without fixing the opening composition.
+
+```bash
+# Same-image continuation: s01 is downloaded, and the edit ends at 2.8s.
+shotroute shot media ./demo s02 --from-shot s01 --at 2.8
+
+# Cut to a different composition: keep the scene and character as references.
+shotroute shot media ./demo s03 --reference-image assets/scene.png --reference-image assets/character.png
+
+shotroute shot show ./demo s03
+shotroute shot route ./demo s03
+# Optional paid generation after reviewing model, image inputs, and cost.
+shotroute shot submit ./demo s03 --provider alibaba --model wan3.0-video
+```
+
+- Extracting a frame requires **FFmpeg on PATH**. Use `--at` for the actual edit boundary; use `--tail` only when the cut is at the physical end of the clip. To use a frame from `s01` **as a reference on a cut**, add `--frame-role reference_image` to the extraction command. A first-frame input uses `adaptive`; a reference-only shot can use a separate output ratio.
+- `shot media` replaces the shot's ordered inputs and clears stale routing. `--clear` removes inputs without deleting their files or changing older attempts. Relative image paths are resolved from the project folder. Attach local PNG, JPEG, or WebP images (up to 10 MB per image and 40 MB total for CLI inline inputs, subject to provider limits), or use `env:NAME` for a provider-accessible URL or supported asset URI. Only the environment variable name is stored. For prompt references such as `Image 1` or `图1`, match the reference-image order shown by `shot show`.
+- Image routing is local and compares verified image-mode estimates when available; unmatched modes, regions or examples remain unpriced. Image submission requires **both** `--provider` and `--model`. The adapter validates image roles before creating a task; the exact account, supported input details, and price still need review. Wan 2.7 R2V can combine a first frame and reference images; Wan 3.0 and Seedance do not use that combination. See the [provider contracts](docs/provider-api-contracts.md#picture-inputs-for-manual-handoff--手动交接的图片输入).
+
 ## Design and repository structure
 
 ```text
@@ -127,7 +150,7 @@ Describe the behavior you want to change and how to reproduce it. Follow [AGENTS
 
 ## Boundaries
 
-- The current generation workflow is local and shot-by-shot, and the provider adapters support **text-to-video**. There is no reference image/video upload, web UI, timeline editing, or full-film export in this MVP.
+- Generation is local and shot-by-shot. The adapters support text-to-video and selected first-frame/reference-image modes. There is no reference-video input, web UI, timeline editing, or full-film export.
 - The recommender chooses the lowest known estimated cost among eligible catalog candidates. Risk changes the suggested validation strategy, not the price ranking. The catalog does not establish visual quality or style superiority; unevaluated models are marked `not_evaluated`.
 - The CLI does not check live account entitlements. Region, model ID, input limits, billing, and output behavior need account-specific verification. Local tests are not live provider acceptance.
 

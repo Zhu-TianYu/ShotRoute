@@ -48,6 +48,17 @@ def create_project(parent: Path, name: str) -> Path:
     return path
 
 
+def replace_shot_media(shot: dict[str, Any], media: list[dict[str, Any]]) -> None:
+    if media == shot.get("media", []):
+        return
+    if media:
+        shot["media"] = media
+    else:
+        shot.pop("media", None)
+    # A route for different input media must not authorize a text-only retry.
+    shot["routing"] = {"provider": None, "model": None, "evidence": []}
+
+
 def add_shot(path: Path, shot_id: str, description: str, duration_seconds: int | None = None) -> dict[str, Any]:
     data = load_project(path)
     if any(shot["id"] == shot_id for shot in data["shots"]):

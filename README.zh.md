@@ -22,6 +22,8 @@
 
 规划结果以三列表格一次交付：镜头、可直接复制的提示词、风险难度。提示词默认包含对白和相关声音，画面不生成字幕、说明文字或其他屏幕文字；风险列同时写明低／中／高等级和具体难点。每条提示词涵盖主体与环境、构图、动作、机位与运镜、光线和收尾画面。
 
+有衔接关系时，先分清是**从上一镜同一画面继续**（用选定版本实际剪辑出点的图锁定下一镜首帧），还是**切换到新构图**（只参考人物、场景或道具，不锁首帧）。[逐镜参考计划](skills/shotroute/references/storyboard-video.md#plan-cuts-and-picture-references) 单列在提示词表格之后；[厂商传图字段](docs/provider-api-contracts.md#picture-inputs-for-manual-handoff--手动交接的图片输入) 同时适用于手动交接和 CLI 带图提交。
+
 ## 安装：复制一句话给 Agent
 
 在你想使用 ShotRoute 的项目中打开 **Codex 或 Claude Code**，把下面整段复制到对话里。Agent 会按当前系统执行，你不用选 Windows、Linux 或 macOS 命令，也不用运行安装脚本。
@@ -88,6 +90,27 @@ shotroute shot wait ./bus-stop-demo shot-01
 
 跨 CNY/USD 比价时，使用 `--fx-usd-to-cny` 或 `--fx-cny-to-usd` 提供当前汇率，也可设置 [`.env.example`](.env.example) 中对应的环境变量。未提供汇率时，其他币种的候选不参与排名。估算基于已记录日期的公开单次价格，不是账单报价；不含重试、账户折扣和输入素材费用。
 
+## 用图片衔接镜头
+
+先添加源镜头和目标镜头。要接上一镜画面，先用 `shot wait` 或 `shot download` 下载选定版本。`s01` 如果有多个已下载版本，用 `--attempt <版本 ID>` 指定，在 `shot show` 里可以查看。切换构图时复用参考图，不锁首帧。
+
+```bash
+# 同画面延续：s01 已下载，实际剪辑出点是 2.8 秒。
+shotroute shot media ./demo s02 --from-shot s01 --at 2.8
+
+# 切镜：场景图和人物图仅供参考，不锁首帧。
+shotroute shot media ./demo s03 --reference-image assets/scene.png --reference-image assets/character.png
+
+shotroute shot show ./demo s03
+shotroute shot route ./demo s03
+# 确认模型、图片和费用后再提交；这一步可能计费。
+shotroute shot submit ./demo s03 --provider alibaba --model wan3.0-video
+```
+
+- 抽帧需要 **FFmpeg 在 PATH 上**。`--at` 是实际剪辑出点；只有用到视频物理结尾时才用 `--tail`。如果抽取 `s01` 的图是给切镜**只做参考**，加 `--frame-role reference_image`。接首帧默认 `adaptive`，只用参考图时可单独指定生成画幅。
+- `shot media` 按指定顺序替换本镜素材并清除旧路由；`--clear` 只移除关联，不删除文件，也不改历史尝试。相对图片路径从项目目录解析。CLI 可内嵌本地 PNG、JPEG、WebP（单张不超过 10 MB、总量不超过 40 MB，仍需满足厂商限制），也可用 `env:NAME` 引用厂商可访问的图片链接或支持的资产 URI，只保存环境变量名。提示词里的「图 1」「图 2」应与 `shot show` 中参考图的顺序一致。
+- 带图路由在本地按适用的图片任务报价比较兼容候选；没有适用报价的候选标为未估价，不套用文生视频价格。带图提交必须同时写明 **`--provider` 和 `--model`**。CLI 会在创建任务前校验图片角色；账户是否开通、图片限制及价格仍需确认。Wan 2.7 R2V 支持首帧加参考图，Wan 3.0 和 Seedance 的这两种模式分开。详见[厂商契约](docs/provider-api-contracts.md#picture-inputs-for-manual-handoff--手动交接的图片输入)。
+
 ## 设计结构
 
 ```text
@@ -127,8 +150,8 @@ Issue 正文建议填写：场景或产品类别、厂商与模型 ID（版本�
 
 ## 边界
 
-- 当前是本地、逐镜的**文生视频**工作流。MVP 不上传参考图或参考视频，不提供 Web 界面、时间线剪辑和整片导出。
-- 路由只从符合条件且有已知价格的候选中推荐估算成本最低的一项。风险级别决定建议如何试生成，不改变价格排序。目录不证明画质或风格上的优劣，未评测的模型标为 `not_evaluated`。
+- 当前是本地、逐镜生成，支持文生视频及部分模型的首帧图、参考图。不接受参考视频，不提供 Web 界面、时间线剪辑和整片导出。
+- 路由从符合条件且有适用价格证据的候选中推荐估算成本最低的一项。没有适用报价的候选不会参与价格排序。风险级别决定建议如何试生成，不改变价格排序。目录不证明画质或风格上的优劣，未评测的模型标为 `not_evaluated`。
 - CLI 不在线查询账户的模型权限。地域、模型 ID、输入限制、计费和输出表现需要在对应账户上验证；本地测试不等于真实厂商验收。
 
 ## 许可证

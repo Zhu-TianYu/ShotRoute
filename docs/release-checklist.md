@@ -11,6 +11,8 @@ Local implementation is complete enough for credential-backed acceptance. Live p
 - Check short and long story plans for a complete, ordered three-column table: shot, copy-ready prompt, and risk difficulty. Verify all shot IDs appear once.
 - Check story prompts for dialogue and relevant generated sound by default, no subtitles or on-screen text, and the subject, setting, composition, action, camera, lighting, and closing image.
 - Verify every risk cell includes a low/medium/high level and a concrete difficulty reason.
+- Check the same door action twice: a same-image continuation uses `first_frame` from the approved edit-out (pending if unselected); a cut from medium shot to handle insert uses `reference_image` only, retains door/hand/light state, and gives the new composition. A location jump must not inherit the previous shot's image as its first frame.
+- Check that the reference plan sits outside the three-column table and required images are persisted with the correct role for CLI handoff and never routed or submitted as text-only. Check Alibaba item `type` and Seedance item `role` separately and enforce model-specific combination rules in the handoff.
 - Give it finished prompts: expect original text and boundaries, a recommendation per prompt, and no submission. Check the displayed prompt matches the saved CLI `description` when recording a project.
 - Use mocks for the explicit submission branch and verify the exact stored prompt is passed to the adapter. Do not use live credentials for this acceptance step.
 
@@ -29,7 +31,8 @@ Local implementation is complete enough for credential-backed acceptance. Live p
 5. Run `shotroute shot wait ...` and verify the MP4 appears in `project/results/<shot-id>/` and is referenced in `project.json`.
 6. Repeat once per provider and once per distinct model request family before marking the adapter accepted.
 7. Record actual regional price and payload behavior if it differs from the dated catalog.
+8. Separately review each chosen image-mode model and price, then exercise a first-frame continuation and a reference-only cut. Inspect response, download, visual continuity, and regional billing. Never assume a text-only receipt validates image modes.
 
 ## Current local verification / 当前本地验证
 
-`python -m unittest discover -s tests -v` covers risk classification, route selection, currency handling, model-specific Alibaba payloads, BytePlus task creation request shape, and route persistence without submitting a task.
+`python -m unittest discover -s tests -v` covers risk classification, route selection, currency handling, model-specific Alibaba payloads, BytePlus task creation request shape, image-mode routing, separate price-evidence scope/FX, and role serialization, redaction of media submission errors, mocked FFmpeg extraction and take selection, and route persistence without submitting a task. A local FFmpeg smoke test can extract distinct cut-out and tail frames from a synthetic clip; provider calls remain mocked.
