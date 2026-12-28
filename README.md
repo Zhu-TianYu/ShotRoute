@@ -109,9 +109,21 @@ See the [architecture notes](docs/architecture.md) and [release checklist](docs/
 
 ## Contributing
 
-- **Report a real shot:** use a title such as `[Shot feedback] slow push-in / model ID / 5s`. Include the prompt or a sanitized brief; risk, duration, aspect ratio, resolution, and audio mode; model ID and region; expected vs. actual result; and a timestamp or shareable sample if helpful. Label whether the result comes from offline routing, a mocked test, or a real provider run.
-- **Change the workflow:** describe the smallest behavior change and how to reproduce it. Follow [AGENTS.md](AGENTS.md), add a local regression test when behavior changes, and keep both READMEs and the affected Skill or provider docs in sync. Run `python -m unittest discover -s tests -v`; the default suite uses no live credentials or paid requests.
-- **Share only material you can publish:** remove API keys, signed result URLs, private briefs, and unapproved client assets before filing an issue or opening a pull request.
+### Share a case through GitHub Issues
+
+Use ShotRoute for a product video, a narrative short, or a single-shot test, then share what you learned through the [case feedback issue template](https://github.com/Zhu-TianYu/ShotRoute/issues/new?template=case-feedback.md). Planning, prompt-writing, and routing-only feedback is welcome even if you never submitted a generation task.
+
+```text
+[Case feedback] Scene or product category / Video model / Duration
+```
+
+Include the scene or product category, provider and exact model ID (and version if known), duration and generation settings, the sanitized prompt you used, a public result link and relevant timestamps if available, **what worked**, and **what you want to improve**. Say whether you only routed the prompt, submitted manually on the platform, or used the ShotRoute CLI. If you did not generate a clip, report the recommendation you received instead.
+
+Do not share confidential briefs, unauthorized client assets, personal data, videos that cannot be made public, API keys, or signed result links. Brand names and trademarks belong to their respective owners.
+
+### Submit code changes
+
+Describe the behavior you want to change and how to reproduce it. Follow [AGENTS.md](AGENTS.md), add a local regression test for behavior changes, and update affected English and Chinese docs. Run `python -m unittest discover -s tests -v`; the default suite does not need live credentials or submit paid tasks.
 
 ## Boundaries
 
