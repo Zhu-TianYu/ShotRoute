@@ -55,7 +55,7 @@ mkdir -p "$HOME/.agents/skills"
 cp -R skills/shotroute "$HOME/.agents/skills/"
 ```
 
-Start a new Codex session with the CLI available in its shell. If migrating from the previous release, back up or remove your old `storyboard-video` and `shot-cost-router` installations from the relevant skill directory; they are no longer distributed as separate Skills. The installer does not delete existing custom Skills. `./scripts/package-skills.ps1` still creates `dist/shotroute-codex-skills.zip`, now containing only `shotroute/` and its references, not the CLI.
+Start a new Codex session with the CLI available in its shell. If migrating from the previous release, back up or remove your old `storyboard-video` and `shot-cost-router` installations from the relevant skill directory; they are no longer distributed as separate Skills. The installer does not delete existing custom Skills. `./scripts/package-skills.ps1` still creates `dist/shotroute-codex-skills.zip`, containing `shotroute/`, its references, and `LICENSE`, but not the CLI.
 
 ## Quick start: plan and route without an API key
 
@@ -144,4 +144,4 @@ See the [architecture notes](docs/architecture.md) and [release checklist](docs/
 
 ## License
 
-This repository does not currently contain a `LICENSE` file or declare an open-source license. Do not assume the terms of another project apply; contact the maintainers before reuse, redistribution, or incorporation into other work.
+ShotRoute’s code, Skills, and project documentation are available under the [MIT License](LICENSE). Third-party provider services, models, and trademarks remain subject to their own terms; the project license does not grant rights to user-provided material.

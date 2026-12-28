@@ -6,7 +6,7 @@ Local implementation is complete enough for credential-backed acceptance. Live p
 
 ## Offline Skill acceptance / Skill 离线验收
 
-- Install or unpack the release and confirm there is only one `shotroute/SKILL.md` and both references are present.
+- Unpack the Skill release and confirm there is one `shotroute/SKILL.md`, both references, and a top-level `LICENSE`. If publishing the Python package, verify that wheel metadata declares `License-Expression: MIT` and the wheel includes the license text.
 - Give `$shotroute` an unsegmented story: expect shot IDs, contiguous edit timing, individually copyable prompts, and per-shot recommendations in the same delivery when requested.
 - Give it finished prompts: expect original text and boundaries, a recommendation per prompt, and no submission. Check the displayed prompt matches the saved CLI `description` when recording a project.
 - Use mocks for the explicit submission branch and verify the exact stored prompt is passed to the adapter. Do not use live credentials for this acceptance step.

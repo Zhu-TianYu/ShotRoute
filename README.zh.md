@@ -55,7 +55,7 @@ mkdir -p "$HOME/.agents/skills"
 cp -R skills/shotroute "$HOME/.agents/skills/"
 ```
 
-安装后新开一个 Codex 会话，并确保其终端可以运行 `shotroute`。旧版用户可以备份或移走原来的 `storyboard-video`、`shot-cost-router` 安装副本；新版不再单独分发它们，安装脚本也不会删除已有自定义 Skill。`./scripts/package-skills.ps1` 仍生成 `dist/shotroute-codex-skills.zip`，现在只包含 `shotroute/` 及其参考文件，不包含 CLI。
+安装后新开一个 Codex 会话，并确保其终端可以运行 `shotroute`。旧版用户可以备份或移走原来的 `storyboard-video`、`shot-cost-router` 安装副本；新版不再单独分发它们，安装脚本也不会删除已有自定义 Skill。`./scripts/package-skills.ps1` 仍生成 `dist/shotroute-codex-skills.zip`，包含 `shotroute/`、参考文件和 `LICENSE`，不包含 CLI。
 
 ## 快速开始：没有 API Key 也能做分镜和路由
 
@@ -144,4 +144,4 @@ shotroute shot wait ./bus-stop-demo shot-01
 
 ## 许可证
 
-仓库目前没有 `LICENSE` 文件，也未声明开源许可证。请勿套用参考项目的许可条款；如需复用、再分发或纳入其他项目，请先联系维护者确认授权。
+ShotRoute 的代码、Skill 和项目文档采用 [MIT 许可证](LICENSE)。第三方厂商服务、模型和商标仍适用各自的条款；本许可证不授予用户提供的素材的使用权。
