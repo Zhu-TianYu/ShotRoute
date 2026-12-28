@@ -19,9 +19,9 @@ ShotRoute is a Codex Skill + CLI. It turns a creative brief into an editable sho
 
 ## Current status / 当前状态
 
-The local project and shot record CLI is implemented. Current official provider API contracts are documented in `docs/provider-api-contracts.md`; live submission remains the next implementation step. The provider directories are separated by vendor; shared project persistence and routing remain vendor-independent.
+The local project and shot CLI now supports asynchronous submission, status polling, retries, and automatic download for configured official providers. The provider directories are separated by vendor; shared project persistence and routing remain vendor-independent.
 
-本地项目与镜头记录 CLI 已搭建。官方厂商 API 契约已记录在 `docs/provider-api-contracts.md`；下一步实现实际任务提交。厂商目录按供应商拆分，共用的项目持久化与路由逻辑保持独立。
+本地项目与镜头 CLI 已支持配置官方厂商后的异步提交、状态查询、重试和自动下载。厂商目录按供应商拆分，共用的项目持久化与路由逻辑保持独立。
 
 ## Install for development / 开发安装
 
@@ -39,11 +39,17 @@ shotroute init "Rivalry short"
 shotroute shot add .\rivalry-short --id shot-01 --description "Slow push-in; the character's expression gradually turns serious."
 shotroute shot list .\rivalry-short
 shotroute shot show .\rivalry-short shot-01
+shotroute shot submit .\rivalry-short shot-01 --provider alibaba --model happywan
+shotroute shot wait .\rivalry-short shot-01
 ```
 
-Each shot currently starts in `draft`. Future provider commands will submit, inspect, retry, switch models, and download one shot at a time.
+Each shot starts in `draft`. Submit it with an explicit provider and model; `wait` polls and downloads the result automatically. Submitting again appends a new attempt, allowing retries and model switches.
 
-每个镜头当前从 `draft` 状态开始。后续厂商命令会支持逐镜提交、查询、重试、切换模型和下载。
+Set provider credentials and account settings in your shell before running generation commands. Variable names and a blank template are in [.env.example](.env.example); the CLI does not load `.env` files automatically.
+
+提交生成前，在 shell 中设置厂商凭证和账户参数。变量名与空模板见 [.env.example](.env.example)；CLI 不会自动读取 `.env` 文件。
+
+每个镜头从 `draft` 开始。提交时明确指定厂商和模型；`wait` 会轮询并在完成后自动下载。重复提交会追加新尝试，支持逐镜重试和切换模型。
 
 ## Project layout / 项目结构
 
@@ -60,3 +66,4 @@ docs/                               Architecture and API contracts / 架构与 A
 - [Architecture / 架构说明](docs/architecture.md)
 - [Provider API contracts / 厂商 API 契约](docs/provider-api-contracts.md)
 - [Codex Skill](skills/storyboard-video/SKILL.md)
+

@@ -1,27 +1,26 @@
----
-name: storyboard-video
-description: Plan a video brief into independent shots and use ShotRoute to record, inspect, and later generate each shot with an evidence-backed cost-aware provider choice.
----
-
 # Storyboard Video
 
-Turn the user's brief into a shot plan, not a single long generation prompt.
+Turn the user's brief into a shot plan, then execute one shot at a time.
 
 ## Workflow
 
-1. Ask only for missing production constraints that change the shot plan: target duration, aspect ratio, visual reference/style guide, dialogue/audio, and whether character reference assets exist. If the user has not specified them, state practical assumptions in the plan and continue.
-2. Break the brief into shots with approximate time ranges. Each shot should express one primary action or camera move. Preserve pauses and negative space where they serve the scene.
-3. For every shot, record: purpose, duration, subjects, action, camera, composition, continuity requirements, audio requirement, and risk notes.
-4. Separate creative/style requirements from provider capability claims. Treat a style guide or authorized reference assets as constraints for generation; do not claim that a provider is inherently best at a named style.
-5. Route only from verified capability data and evaluations. Prefer a lower-cost candidate when it meets hard requirements and similar-shot evidence supports it. If evidence or price is missing, say so and offer a short test generation; never invent success rates or prices.
-6. Use the CLI to create and inspect the project and individual shots. Keep each generation, retry, model switch, and download attached to the shot ID.
-7. After a task succeeds, download the result promptly to the project directory and report its local path. Treat remote result URLs as temporary.
+1. Identify missing production constraints; state assumptions when the user has not specified them.
+2. Break the brief into independent shots with approximate time ranges and one primary action/camera move each.
+3. Record purpose, duration, subjects, action, camera, composition, continuity, audio, and risk per shot.
+4. Keep style requirements in the prompt/reference assets. Do not claim a provider is inherently best at a named style.
+5. Require explicit provider and exact account-enabled model ID before submission. Do not invent evidence, availability, or price.
+6. Submit each shot independently. Re-submitting a shot appends a new attempt, so the user can retry or switch provider/model without losing prior task records.
+7. Use `shotroute shot wait` to poll and automatically download the finished output. Remote result links expire.
 
-## Current CLI surface
+## CLI
 
-- `shotroute init <name>` creates a local project.
-- `shotroute shot add <project> --id <id> --description <text>` records a shot.
-- `shotroute shot list <project>` and `shotroute shot show <project> <id>` inspect it.
+- `shotroute init <name>`
+- `shotroute shot add <project> --id <id> --description <text>`
+- `shotroute shot list <project>`
+- `shotroute shot show <project> <id>`
+- `shotroute shot submit <project> <id> --provider alibaba|bytedance --model <exact-model-id> [--duration N] [--ratio R] [--resolution R] [--no-audio]`
+- `shotroute shot status <project> <id>`
+- `shotroute shot wait <project> <id>`
+- `shotroute shot download <project> <id>`
 
-Live provider submission is not available until the configured official provider product/region and model contracts are verified. Do not represent a recorded shot as submitted or generated.
-
+Configure `SHOTROUTE_ALIBABA_API_KEY`, `SHOTROUTE_ALIBABA_WORKSPACE_ID`, and optional `SHOTROUTE_ALIBABA_REGION` for Alibaba. Configure `SHOTROUTE_BYTEDANCE_API_KEY` and optional `SHOTROUTE_BYTEDANCE_BASE_URL` for BytePlus. Existing `DASHSCOPE_API_KEY` and `ARK_API_KEY` variables are also recognized.

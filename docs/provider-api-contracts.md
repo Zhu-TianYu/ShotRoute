@@ -6,6 +6,21 @@ This document records current official HTTP contracts for the MVP provider adapt
 
 本文记录 MVP 厂商适配器所需的官方 HTTP 契约。它是实现依据，不表示已启用实际生成。API Key、产品、工作空间/项目和区域需分别配置；密钥与 endpoint 必须属于匹配的厂商区域。
 
+## MVP model scope / MVP 模型范围
+
+- Alibaba Model Studio: Wan and HappyWan families. Wan 3.0, Wan 2.7 text-to-video, legacy Wan text-to-video, and HappyWan have model-specific request builders. Keep exact model IDs configurable and validate them against the target account/region before submission.
+- ByteDance BytePlus ModelArk: Seedance family. Model IDs are account/region dependent; configure the exact enabled IDs rather than assuming all versions are available.
+- Show family names in the catalog, but resolve each submission to an explicit model ID. Persist the resolved ID and API version with every attempt.
+
+阿里云百炼：Wan 与 HappyWan 系列。Wan 3.0、Wan 2.7 文生视频、旧版 Wan 文生视频及 HappyWan 使用各自的请求构造器；具体模型 ID 保持可配置，并在提交前按目标账户/区域核验。
+字节 BytePlus ModelArk：Seedance 系列。模型 ID 取决于账户和区域；应配置账户实际开通的 ID，不假设所有版本都可用。
+目录展示系列名，但提交任务时必须解析成明确模型 ID；每次尝试都保存最终 ID 和 API 版本。
+### Alibaba text-to-video model routing / 阿里文生视频模型路由
+
+The current adapter has separate builders for Wan 2.7 T2V, Wan 3.0, legacy Wan T2V (`wan2.6-t2v`, `wan2.5-t2v-preview`, `wan2.2-t2v-plus`, `wanx2.1-t2v-*`), and HappyWan IDs (`happywan`, `happywan-prime`, `happywan-prime-us`). Image/video-reference modes are not yet included.
+
+当前适配器按 Wan 2.7 T2V、Wan 3.0、旧版 Wan T2V（`wan2.6-t2v`、`wan2.5-t2v-preview`、`wan2.2-t2v-plus`、`wanx2.1-t2v-*`）及 HappyWan ID（`happywan`、`happywan-prime`、`happywan-prime-us`）分别构造请求。首版未包含图像/视频参考输入模式。
+
 ## ByteDance: BytePlus ModelArk / 字节：BytePlus ModelArk
 
 The current documented video task API is asynchronous:
@@ -55,10 +70,10 @@ The adapter should preserve model-specific request builders rather than treat al
 
 ## Questions for implementation / 实现前待定
 
-- Which BytePlus account region and inference endpoint/model IDs will be used?
-- Which Alibaba Model Studio region and workspace ID will be used?
+- Which BytePlus account region and which enabled Seedance model IDs will be used?
+- Which Alibaba Model Studio region and workspace ID will be used for Wan and HappyWan?
 - Should MVP accept text-only prompts first, or include reference image/video upload immediately?
-- Which model IDs should ship as the first supported set?
+- Which enabled Wan/HappyWan/Seedance versions should be shown by default in the local catalog?
 
 ## Official sources / 官方来源
 
@@ -67,5 +82,10 @@ The adapter should preserve model-specific request builders rather than treat al
 - BytePlus pricing: https://docs.byteplus.com/en/docs/modelark/model-pricing
 - Alibaba Wan 3.0 API: https://help.aliyun.com/en/model-studio/wan3-video-generation-api-reference
 - Alibaba Wan 3.0 guide: https://help.aliyun.com/en/model-studio/wan3-video-generation-guide
+- Alibaba Wan 2.7 T2V API: https://help.aliyun.com/en/model-studio/text-to-video-api-reference
+- Alibaba legacy Wan T2V API: https://help.aliyun.com/en/model-studio/legacy-wan-text-to-video-api-reference
+- Alibaba HappyWan API: https://help.aliyun.com/en/model-studio/happywan-video-generation-api-reference
+
+
 
 

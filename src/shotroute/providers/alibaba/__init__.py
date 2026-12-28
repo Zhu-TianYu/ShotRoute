@@ -1,4 +1,3 @@
-"""Alibaba provider integration boundary.
+from .client import get_info, get_task, submit
 
-Implement only after the chosen official product and region are documented.
-"""
+__all__ = ["get_info", "get_task", "submit"]
