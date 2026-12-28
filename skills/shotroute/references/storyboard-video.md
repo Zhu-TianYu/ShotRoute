@@ -8,6 +8,7 @@ Use this reference for story-to-shot planning, turning shot briefs into prompts,
 2. Split at meaningful changes in action, attention, or time. Give each shot one primary visible action or camera intent. Lock recurring subject appearance, wardrobe, important props and their changing states, spatial direction, lighting, and audio bridges. Preserve meaningful pauses and reactions.
 3. Draft an ordered edit timeline. Use `S01`, `S02`, … for new shots and contiguous times from `00:00.000`; preserve user-supplied IDs and timing when routing or filling existing shots. Distinguish editing duration from an eligible model generation duration; if a longer clip must be generated and trimmed, route and price the generated seconds.
 4. Write the prompt text for each shot, then assess the risk of that exact planned prompt. If the recommended workflow calls for a simpler variant, label it separately and do not silently replace the version the user saw.
+5. Present a story plan as a three-column table: shot ID and edit time; the exact copyable generation prompt; and the risk level with the concrete source of difficulty.
 
 ## SEALCaM fields
 
@@ -29,7 +30,7 @@ Use the SEALCaM fields to plan and review shots. For a full production script, p
 
 ## Compile one prompt per shot
 
-Write one self-contained generation prompt per shot in the requested language. Use the checklist to combine the relevant details into a clear description of the shot.
+Write one self-contained generation prompt per shot in the requested language. Use the checklist to combine the relevant details into a clear description of the shot. For story-planning output, place that prompt in the `可直接复制的提示词` column of the three-column shot table. Include spoken dialogue and relevant generated sound by default. Keep subtitles, captions, and on-screen text out of the generated picture; tell the model this in the prompt.
 
 | Element | What the generation prompt should convey |
 | --- | --- |
@@ -38,9 +39,10 @@ Write one self-contained generation prompt per shot in the requested language. U
 | Visible action and timing | The primary visible action, starting state, how it unfolds, and the subject or object’s resulting state. Use relative beats when timing matters. For a static shot, state what stays still and only describe changes actually intended. |
 | Camera and framing | Shot size, angle or viewpoint, focus when important, and whether the camera holds or moves. For a move, specify the direction, pace, and where it lands when relevant. Keep camera motion distinct from subject motion. |
 | Lighting and visual treatment | Describe the light direction or visible source, its character or color, what it reveals or leaves in shadow, and any changes that affect the shot. State the relevant image style, color, or texture rather than relying on a generic label. |
+| Audio | Include the spoken line, speaker, delivery, language, and relevant ambience or action sound when the shot uses generated audio. Keep post-production-only audio outside the copyable prompt. |
 | Closing image | What the final frame shows, where the viewer’s attention lands, and what holds before the cut. Describe a cut or transition inside the prompt only when the model is meant to generate it. |
 
-Include audio, dialogue, visible text, or exclusions only when they affect what the model should generate. Honor explicit silence or other negatives rather than adding detail for its own sake. Translate the shot’s narrative job into visible choices: for example, reveal a prop only when the viewer is meant to notice it. Keep the editorial explanation of that job, crop instructions, cost, and post-only audio outside the prompt. Repeat essential visual anchors so the shot works alone and put separate provider controls beside the prompt. Preserve finished prompts verbatim when the user only wants a recommendation.
+For story-planning prompts, include dialogue and relevant sound in the requested language by default. Keep subtitles, captions, and on-screen text out of the image. Honor an explicit silent-generation request or other user-stated audio choice. Translate the shot’s narrative job into visible choices: for example, reveal a prop only when the viewer is meant to notice it. Keep the editorial explanation of that job, crop instructions, cost, and post-only audio outside the prompt. Repeat essential visual anchors so the shot works alone and put separate provider controls beside the prompt. Preserve finished prompts verbatim when the user only wants a recommendation.
 
 Example for one shot in a larger plan:
 
@@ -56,4 +58,4 @@ Example for one shot in a larger plan:
 
 剪辑备注：取前 4 秒；雨声在后期加入。备注不进入提示词。
 
-Before delivery, verify shot IDs, edit and generation durations, continuity, camera and subject motion, and audio intended for generation. Review every prompt against the checklist and present the complete set together in shot order.
+Before delivery, verify shot IDs, edit and generation durations, continuity, camera and subject motion, and audio intended for generation. Present story plans in exactly three columns: `镜头`, `可直接复制的提示词`, and `风险难度`. In each risk cell, write `低｜…`, `中｜…`, or `高｜…` and name the actual motion, interaction, continuity, or detail that drives the level. Assess risk from the shot requirements; do not select a level without a reason. Check that every row contains the complete prompt, spoken dialogue when applicable, and the no-subtitle/no-on-screen-text direction.

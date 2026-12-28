@@ -20,7 +20,7 @@ Call the [ShotRoute Skill](skills/shotroute/SKILL.md) once: `$shotroute` in Code
 | A story, script, or rough idea | An editable shot plan and individually copyable prompts, written with the [SEALCaM-based shot guide](skills/shotroute/references/storyboard-video.md). It can recommend a model and estimate cost next to each prompt. |
 | A finished prompt or a numbered shot list | A [risk and cost recommendation](skills/shotroute/references/shot-cost-router.md) for each shot. Finished prompts keep their original wording and boundaries unless you ask for edits; missing prompts can be written for shot briefs. |
 
-ShotRoute delivers the full shot plan, per-shot prompts, and model recommendations in one reply. Shot prompts cover the subject and setting, composition, action and timing, camera position and movement, lighting, and the closing image. Prompts can be pasted into a video generation platform or submitted through the ShotRoute CLI. The CLI also runs independently.
+Story plans arrive in one three-column table: shot, copy-ready prompt, and risk difficulty. Prompts include spoken dialogue and relevant sound by default, with no subtitles or on-screen text in the picture. Each risk cell gives the low, medium, or high level and the concrete reason. Prompts cover the subject and setting, composition, action, camera, lighting, and closing image.
 
 ## Install by asking your agent
 

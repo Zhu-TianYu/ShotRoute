@@ -8,8 +8,9 @@ Local implementation is complete enough for credential-backed acceptance. Live p
 
 - Check the README installation prompt for both clients: install from the source checkout and confirm the project Skill directory contains `SKILL.md`, both references, and `LICENSE`. Run CLI help and model listing in an isolated environment when Python is available. No credentials or live requests are needed.
 - If publishing the Python package, verify that wheel metadata declares `License-Expression: MIT` and that the wheel includes the license text.
-- Check short and long scripts for a complete, ordered edit timeline in one reply, with unique shot IDs, copyable prompts, and model recommendations when requested.
-- Review prompt coverage: subject and setting, composition, action and timing, camera, lighting, and closing image. Verify file export with a separate explicit export request.
+- Check short and long story plans for a complete, ordered three-column table: shot, copy-ready prompt, and risk difficulty. Verify all shot IDs appear once.
+- Check story prompts for dialogue and relevant generated sound by default, no subtitles or on-screen text, and the subject, setting, composition, action, camera, lighting, and closing image.
+- Verify every risk cell includes a low/medium/high level and a concrete difficulty reason.
 - Give it finished prompts: expect original text and boundaries, a recommendation per prompt, and no submission. Check the displayed prompt matches the saved CLI `description` when recording a project.
 - Use mocks for the explicit submission branch and verify the exact stored prompt is passed to the adapter. Do not use live credentials for this acceptance step.
 
