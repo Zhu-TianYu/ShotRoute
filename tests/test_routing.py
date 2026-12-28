@@ -10,12 +10,40 @@ from shotroute.routing.router import assess_risk, route_shot
 
 
 class RoutingTests(unittest.TestCase):
-    def test_risk_classifier_marks_simple_camera_move_medium(self):
-        result = assess_risk("Slow push-in as the face gradually becomes serious")
-        self.assertEqual(result["level"], "medium")
+    def test_classifier_does_not_treat_background_fight_poster_as_action(self):
+        result = assess_risk("固定镜头，墙上挂着一张格斗海报，画面完全静止。")
+        self.assertEqual(result["level"], "low")
+        self.assertEqual(result["basis"], "single_camera_control")
 
-    def test_risk_classifier_marks_fight_high(self):
-        self.assertEqual(assess_risk("两人高速格斗，连续换位")['level'], "high")
+    def test_classifier_detects_precise_object_manipulation(self):
+        result = assess_risk("她用筷子夹起玻璃珠，放入只比珠子稍宽的瓶口。")
+        self.assertEqual(result["level"], "high")
+        self.assertTrue(result["dimensions"]["precision"])
+
+    def test_classifier_detects_action_sequence_even_without_keyword_complex(self):
+        result = assess_risk("他先转身，再拿起桌上的杯子。")
+        self.assertEqual(result["level"], "medium")
+        self.assertTrue(result["dimensions"]["sequence"])
+
+    def test_classifier_does_not_require_specific_push_in_phrase(self):
+        result = assess_risk("他静静站着，镜头缓慢向他靠近。")
+        self.assertEqual(result["level"], "medium")
+        self.assertEqual(result["confidence"], "medium")
+
+    def test_classifier_ignores_english_pan_inside_saucepan(self):
+        result = assess_risk("A saucepan on a table.")
+        self.assertEqual(result["level"], "medium")
+        self.assertEqual(result["confidence"], "low")
+
+    def test_classifier_marks_interacting_subjects_high(self):
+        result = assess_risk("Two characters hand over a key while walking.")
+        self.assertEqual(result["level"], "high")
+        self.assertTrue(result["dimensions"]["interaction"])
+
+    def test_classifier_defaults_underspecified_description_to_uncertain_medium(self):
+        result = assess_risk("A cinematic moment.")
+        self.assertEqual(result["level"], "medium")
+        self.assertEqual(result["confidence"], "low")
 
     def test_low_risk_selects_cheapest_known_cny_model(self):
         result = route_shot("静态单人镜头", risk="low", duration=5, resolution="720P", currency="CNY")

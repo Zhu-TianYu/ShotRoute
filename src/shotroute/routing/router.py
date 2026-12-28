@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from pathlib import Path
 from typing import Any
 
@@ -13,25 +14,86 @@ def load_catalog() -> dict[str, Any]:
 
 
 def assess_risk(description: str) -> dict[str, Any]:
-    text = description.casefold()
-    high_terms = {
-        "格斗", "打斗", "交锋", "两人", "双人", "多人", "追逐", "高速", "连续换位", "多人动作", "复杂动作", "爆炸", "碰撞", "翻滚",
-        "fight", "combat", "battle", "two people", "two characters", "duel", "chase", "high speed", "rapid motion", "complex action", "multiple characters",
-        "continuous movement", "collision", "stunt", "crowd",
+    """Estimate shot-generation risk from observable control requirements.
+
+    This is an interpretable heuristic, not a model-quality prediction. It
+    looks for relationships and required changes, and defaults to medium when
+    the brief does not expose enough constraints to justify a low rating.
+    """
+    text = " ".join(description.casefold().split())
+    if not text:
+        return {
+            "level": "medium",
+            "confidence": "low",
+            "basis": "insufficient_description",
+            "dimensions": {"interaction": False, "precision": False, "sequence": False, "continuity": False, "camera_action_sync": False},
+            "reasons": ["描述为空，难度未知；保守按中等风险处理"],
+        }
+
+    patterns = {
+        "interaction": r"(?:两人|双人|多人|彼此|互相|交手|交接|递给|接过|\b(?:two|multiple|several) (?:people|characters|subjects)\b|\b(?:interact|hand(?:s|ing)? over|pass(?:es|ing)? to)\b)",
+        "precision": r"(?:夹起|夹住|抓住|捏住|拾起|放入|放进|倒入|穿过|对准|插入|扣上|系上|打开.{0,8}(?:门|盒|瓶)|\b(?:pick up|grab|grasp|place into|pour into|thread through|insert into|align with|attach to)\b)",
+        "sequence": r"(?:然后|接着|随后|再.{0,8}(?:转身|放下|走|跑|拿|打开)|先.{0,30}再|从.{1,20}变成|\b(?:then|after that|before|followed by|turns into)\b)",
+        "continuity": r"(?:保持.{0,8}(?:一致|不变)|始终.{0,8}(?:同一|连续)|遮挡后|再次出现|连续性|身份一致|道具.{0,8}不变|\b(?:remain|stays) (?:the )?same|identity continuity|after (?:the )?occlusion)",
+        "camera_action_sync": r"(?:同时.{0,12}(?:推近|拉远|跟拍|环绕|摇镜)|(?:推近|拉远|跟拍|环绕|摇镜).{0,16}(?:同时|随着|当.{0,8}(?:转身|跑|拿起|放下))|\b(?:while|as) (?:the )?(?:camera|subject)\b.{0,35}\b(?:moves|turns|runs|picks up|puts down)\b)",
     }
-    medium_terms = {
-        "推近", "拉远", "跟拍", "环绕", "摇镜", "表情", "微表情", "走路", "跑步", "单人动作",
-        "push in", "push-in", "pull out", "pull-out", "zoom", "tracking", "orbit", "pan", "facial expression", "emotion", "walking", "running",
+    dimensions = {name: bool(re.search(pattern, text)) for name, pattern in patterns.items()}
+    camera_only = bool(re.search(
+        r"(?:推近|拉远|靠近|跟拍|环绕|摇镜|固定镜头|\b(?:push[- ]in|pull[- ]out|tracking shot|orbit(?:al)? shot|pan(?:ning)?|static camera|static (?:wide|medium|close-up))\b)", text
+    ))
+    explicit_action = bool(re.search(
+        r"(?:走|跑|转身|挥手|坐下|站起|抬起|放下|拿起|微笑|哭|说话|移动|打开|关闭|\b(?:walk|run|turns?|waves?|sits?|stands?|raises?|puts? down|picks? up|smiles?|cries|speaks?|opens?|closes?)\b)", text
+    ))
+    active = sum(dimensions.values())
+    high_reasons = []
+    if dimensions["interaction"]:
+        high_reasons.append("多人交互或物体交接")
+    if dimensions["precision"]:
+        high_reasons.append("精确接触、操控或空间关系")
+    if dimensions["sequence"] and (dimensions["continuity"] or dimensions["interaction"] or dimensions["precision"]):
+        high_reasons.append("多个有先后关系的动作约束")
+    if active >= 3:
+        high_reasons.append(f"同时命中 {active} 类生成控制要求")
+
+    if high_reasons:
+        level = "high"
+        confidence = "medium"
+        basis = "multiple_control_requirements"
+        reasons = high_reasons
+    elif dimensions["continuity"] or dimensions["sequence"] or dimensions["camera_action_sync"] or (camera_only and (explicit_action or "靠近" in text)):
+        level = "medium"
+        confidence = "medium"
+        basis = "temporal_or_camera_control"
+        reasons = []
+        if dimensions["continuity"]:
+            reasons.append("要求主体、身份或道具跨时刻保持一致")
+        if dimensions["sequence"]:
+            reasons.append("要求动作按明确顺序发生")
+        if dimensions["camera_action_sync"] or (camera_only and (explicit_action or "靠近" in text)):
+            reasons.append("镜头运动与主体动作需要协调")
+    elif camera_only:
+        level = "low"
+        confidence = "medium"
+        basis = "single_camera_control"
+        reasons = ["只识别到独立运镜要求，未识别到动作、交互或连续性约束"]
+    elif explicit_action:
+        level = "low"
+        confidence = "low"
+        basis = "single_action_detected"
+        reasons = ["只识别到单一动作；未识别到精确交互、动作链或连续性要求"]
+    else:
+        level = "medium"
+        confidence = "low"
+        basis = "insufficient_constraints"
+        reasons = ["描述未明确说明可验收的动作约束，难度未知；保守按中等风险处理"]
+
+    return {
+        "level": level,
+        "confidence": confidence,
+        "basis": basis,
+        "dimensions": dimensions,
+        "reasons": reasons,
     }
-    high = sorted(term for term in high_terms if term in text)
-    if high:
-        return {"level": "high", "reasons": [f"复杂动作线索：{', '.join(high)}"]}
-    medium = sorted(term for term in medium_terms if term in text)
-    if medium:
-        return {"level": "medium", "reasons": [f"镜头或状态变化：{', '.join(medium)}"]}
-    if len(text.strip()) < 10:
-        return {"level": "medium", "reasons": ["描述信息不足，按中等风险处理"]}
-    return {"level": "low", "reasons": ["未发现复杂动作或连续性线索；分类仅作初筛"]}
 
 
 def _price(model: dict[str, Any], region: str, resolution: str) -> tuple[str, float] | None:

@@ -2,7 +2,7 @@
 
 Local-first Codex Skills and CLI for planning AI video shots, estimating shot risk, routing to a cost-aware model candidate, and saving generated results.
 
-**Chinese:** [READMEzh.md](READMEzh.md)
+**Chinese:** [README.zh-CN.md](README.zh-CN.md)
 
 ## MVP
 
@@ -49,4 +49,3 @@ The importable Skill folders are under `skills/`. Run `scripts/install-codex-ski
 - [Provider API contracts](docs/provider-api-contracts.md)
 - Run the local test suite: `python -m unittest discover -s tests -v`
 - Inspect provider configuration: `shotroute provider-status`
-
