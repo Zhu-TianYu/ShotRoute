@@ -4,8 +4,8 @@ These instructions apply throughout the repository. Start with [README.md](READM
 
 ## Names and sources of truth
 
-- Use **ShotRoute** as the project name in every language. Use `shotroute` for the CLI, distribution, and Python import; preserve the Skill IDs `storyboard-video` and `shot-cost-router`.
-- Edit `skills/<skill-id>/SKILL.md` as the distributable source. Do not edit installed copies, `.agents/` mirrors, archives, build outputs, or real user projects as a substitute for a source change.
+- Use **ShotRoute** as the project name in every language. Use `shotroute` for the CLI, distribution, Python import, and sole public Skill ID.
+- Edit `skills/shotroute/SKILL.md` and its `references/` as the distributable source. Keep the two workflows as references, not separately discoverable Skills. Do not edit installed copies, `.agents/` mirrors, archives, build outputs, or real user projects as a substitute for a source change.
 - Read the implementation and relevant tests before changing a documented interface. For provider changes, also read [docs/provider-api-contracts.md](docs/provider-api-contracts.md) and verify the affected details against the provider's official docs.
 
 ## Coding conventions
@@ -16,9 +16,15 @@ These instructions apply throughout the repository. Start with [README.md](READM
 
 ## Workflow invariants
 
-- Planning, model listing, and routing run locally and must not submit provider jobs or require credentials. In agent workflows, submit a potentially billable job only after the user asks to generate it. Preserve retry history as separate attempts.
+- Planning, model listing, and routing run locally and must not submit provider jobs or require credentials. In agent workflows, submit a potentially billable job only after the user asks to generate it. Preserve retry history as separate attempts. For model recommendations, deliver the copy-ready prompt alongside the recommendation; preserve finished user prompts by default and submit only the reviewed text.
 - Keep model capabilities, dated price evidence, and empirical quality evidence separate in `model_catalog.json`. Do not infer quality from cost, rank unknown prices as cheap, silently assume an exchange rate, or claim live account availability from the catalog. Risk informs trial strategy, not price ranking.
 - Keep credentials in environment variables; use placeholders in fixtures and documentation. Do not commit API keys, signed result URLs, generated user media, or private project records. Do not persist full signed result URLs in project metadata or print them in logs.
+
+## Git commits
+
+- Keep each commit focused on one logical change. Review the staged diff and leave unrelated edits, private test projects, and generated assets out of the commit.
+- Use `type(scope): imperative summary` with a meaningful scope, for example `feat(skill): unify shot planning and routing`. Separate the summary from the body with a blank line.
+- For non-trivial changes, use the body to explain why the change is needed, what behavior or boundaries changed, and how it was verified. Use a separate commit for unrelated licensing or release work.
 
 ## Verification and documentation
 

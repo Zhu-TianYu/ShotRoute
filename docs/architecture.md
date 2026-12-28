@@ -2,7 +2,7 @@
 
 ## Product boundary
 
-- Entry: two Codex Skills, `storyboard-video` and `shot-cost-router`.
+- Entry: one Codex Skill, `shotroute`. Its storyboard/prompt-writing and routing references are loaded on demand.
 - Execution: local Python CLI; no web UI in the MVP.
 - Generation unit: one shot per task; full-film assembly is later work.
 - Credentials: user-provided provider keys, kept in shell environment.
@@ -10,8 +10,8 @@
 
 ## Routing flow
 
-1. `storyboard-video` creates shot records.
-2. The Skill identifies subject count, motion, camera, continuity, duration, resolution, aspect ratio, and audio constraints, then marks risk low/medium/high.
+1. A story or script becomes shot records and standalone prompts via the storyboard reference. Existing prompts keep their wording and shot boundaries unless edits are requested.
+2. The Skill assesses each shot and returns the copy-ready prompt with its recommendation. For CLI use, the prompt is persisted as the shot `description` (inline or loaded via `--prompt-file`) and the same text is passed to the provider adapter on explicit submit.
 3. `shotroute shot route` filters the versioned local model catalog by task/resolution and account region, then compares official per-second list prices in the selected currency.
 4. Cross-currency comparisons require a caller-supplied rate. The CLI never fetches or silently assumes an FX rate.
 5. The cheapest known-price compatible candidate is saved as a recommendation. It is not submitted automatically.
@@ -27,8 +27,8 @@ The catalog separates API capabilities, official pricing, and empirical quality 
 - `model_catalog.json`: dated model, capability, price-source, and evaluation-status records.
 - `project.py`: local project and shot records.
 - `cli.py`: route, submit, status, wait, download, model list, and provider configuration commands.
-- `skills/`: importable Codex Skill directories.
-- `scripts/install-codex-skills.ps1`: user-scope Skill installer.
+- `skills/shotroute/`: the public Skill plus the storyboard/prompt and routing references.
+- `scripts/install-codex-skills.ps1`: user- or project-scope Skill installer.
 
 Provider modules own vendor-specific payloads and task IDs. Shared code owns project persistence, polling flow, and downloads. Each retry is a new attempt and preserves earlier task metadata.
 

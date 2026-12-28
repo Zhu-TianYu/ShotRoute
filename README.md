@@ -2,7 +2,7 @@
 
 [简体中文](README.zh.md)
 
-**Plan AI video one shot at a time, estimate the cost before submitting, and keep each generation attempt traceable.** ShotRoute combines two Codex Skills with a local Python CLI. Start from a creative brief, turn it into editable shot records, then decide which shots to generate with your own provider account.
+**Plan AI video one shot at a time, estimate the cost before submitting, and keep each generation attempt traceable.** ShotRoute combines one Codex Skill with a local Python CLI. Start from a creative brief, turn it into editable shot records, then decide which shots to generate with your own provider account.
 
 ## What problem does ShotRoute solve?
 
@@ -11,14 +11,16 @@
 - **A lower price is not better quality.** Compare documented single-attempt prices without confusing them with model quality or assuming a model excels at a particular style.
 - **Retries are hard to track across providers.** Keep recommendations, generation attempts, task IDs, and local result paths together in `project.json`.
 
-## What the Skills do
+## One Skill, two ways to start
 
-| Skill | Input | Output |
-| --- | --- | --- |
-| [`storyboard-video`](skills/storyboard-video/SKILL.md) | A creative brief: runtime, aspect ratio, style, dialogue or sound, and continuity constraints | An editable shot plan with purpose, subject, action, framing, camera movement, duration, continuity, and audio requirements. The Skill creates local shot records and hands each shot to the router. |
-| [`shot-cost-router`](skills/shot-cost-router/SKILL.md) | A shot description and its generation constraints | A low/medium/high risk assessment, a compatible model recommendation when a known price is available, a one-attempt estimate, price evidence, and a suggested test strategy. It does not submit a task. |
+Call [`$shotroute`](skills/shotroute/SKILL.md) once. It reads only the references needed for the request:
 
-Use the first Skill for a new sequence or the second on its own to evaluate a shot you already have. The CLI also works without Codex.
+| If you have… | ShotRoute delivers… |
+| --- | --- |
+| A story, script, or rough idea | An editable shot plan and individually copyable prompts, written with the [SEALCaM-based shot guide](skills/shotroute/references/storyboard-video.md). It can recommend a model and estimate cost next to each prompt. |
+| A finished prompt or a numbered shot list | A [risk and cost recommendation](skills/shotroute/references/shot-cost-router.md) for each shot. Finished prompts keep their original wording and boundaries unless you ask for edits; missing prompts can be written for shot briefs. |
+
+You can paste the delivered prompt into a provider yourself or explicitly ask ShotRoute to submit the same text through the CLI. The CLI also works without Codex.
 
 ## Installation
 
@@ -37,33 +39,40 @@ shotroute --help
 
 On macOS or Linux, after cloning and entering the repository, use `python3 -m venv .venv` and `source .venv/bin/activate`, then run `python -m pip install -e .`.
 
-### 2. Install the Codex Skills (optional for CLI-only use)
+### 2. Install the Codex Skill (optional for CLI-only use)
 
-On Windows, run this from the repository root:
+From the repository root in PowerShell, run one of these:
 
 ```powershell
-.\scripts\install-codex-skills.ps1
+.\scripts\install-codex-skills.ps1                # user scope: $HOME/.agents/skills
+.\scripts\install-codex-skills.ps1 -Scope Project # this repo: .agents/skills
 ```
 
-The script copies both folders to `%USERPROFILE%\.agents\skills`. On macOS or Linux, copy them yourself:
+On macOS or Linux, copy the whole folder, including `references/`:
 
 ```bash
 mkdir -p "$HOME/.agents/skills"
-cp -R skills/storyboard-video skills/shot-cost-router "$HOME/.agents/skills/"
+cp -R skills/shotroute "$HOME/.agents/skills/"
 ```
 
-With the CLI available in Codex's shell, start a new session after installation. To package only the Skills for distribution, run `./scripts/package-skills.ps1` in PowerShell; it creates `dist/shotroute-codex-skills.zip`. The ZIP does not install the CLI.
+Start a new Codex session with the CLI available in its shell. If migrating from the previous release, back up or remove your old `storyboard-video` and `shot-cost-router` installations from the relevant skill directory; they are no longer distributed as separate Skills. The installer does not delete existing custom Skills. `./scripts/package-skills.ps1` still creates `dist/shotroute-codex-skills.zip`, now containing only `shotroute/` and its references, not the CLI.
 
 ## Quick start: plan and route without an API key
 
 ### In Codex
 
 ```text
-Use $storyboard-video and $shot-cost-router to plan a 15-second, 16:9 scene:
-a traveler waits at a bus stop, notices the last bus approaching, and stands up.
-Make a local shot plan with shot IDs, durations, camera and continuity notes.
-Show the risk, suggested model, and one-attempt cost for each shot if available.
-Stop at planning and routing; do not submit any generation tasks.
+Use $shotroute to plan a 15-second, 16:9 scene: a traveler at a bus stop
+notices the last bus approaching and stands up. Give me each shot's copy-ready
+prompt, risk, suggested model, and one-attempt estimate. Do not submit.
+```
+
+If you already have a prompt:
+
+```text
+Use $shotroute to recommend a model for this 5-second 720P, 16:9 silent shot:
+"Locked-off close-up of rain rippling through a streetlight reflection."
+Keep my prompt unchanged and show it with the recommendation. Do not submit.
 ```
 
 ### From the terminal
@@ -76,6 +85,8 @@ shotroute shot add ./bus-stop-demo --id shot-01 --duration 5 --description "Slow
 shotroute shot route ./bus-stop-demo shot-01 --risk medium --duration 5 --resolution 720P --ratio 16:9 --audio any --currency CNY
 shotroute shot show ./bus-stop-demo shot-01
 ```
+
+For a full or multiline prompt, use `shotroute shot add ./bus-stop-demo --id shot-02 --duration 5 --prompt-file ./shot-02.txt` with an existing UTF-8 text file. The CLI saves its text as the shot description and submits that same prompt. On a Windows terminal with a legacy encoding, set `$env:PYTHONUTF8 = "1"` if multilingual output is garbled or errors.
 
 `init` prints the directory it creates. Use that path for later commands; a name with no ASCII letters or digits currently falls back to `video-project`. The route is saved to `bus-stop-demo/project.json`. It contains the recommended candidate if one is available, cost and evidence, and a risk-based test policy. `shotroute models` shows catalog IDs and prices, not the models enabled on your account.
 
@@ -103,14 +114,15 @@ For a CNY/USD comparison, supply a current rate with `--fx-usd-to-cny` or `--fx-
 ## Design and repository structure
 
 ```text
-Creative brief → storyboard-video → editable shot records
-               → shot-cost-router + local model catalog → saved recommendation
-               → explicit submission → provider task → polling → local MP4
+Story or script  → split into shots → write copy-ready prompts ┐
+Existing prompts → preserve prompt text and shot boundaries  ─┤
+                   per-shot risk and local model routing  ←──┘
+                   → prompt + recommendation → manual use or explicit CLI submission
 ```
 
 | Path | Responsibility |
 | --- | --- |
-| [`skills/`](skills/) | Source for the two distributable Codex Skills |
+| [`skills/shotroute/`](skills/shotroute/) | The single distributable Codex Skill and its on-demand references |
 | [`src/shotroute/cli.py`](src/shotroute/cli.py) and [`project.py`](src/shotroute/project.py) | CLI entry points, local project records, and the attempt workflow |
 | [`src/shotroute/routing/`](src/shotroute/routing/) and [`model_catalog.json`](src/shotroute/model_catalog.json) | Risk heuristics, compatibility and cost ranking, and dated capability/price/quality records |
 | [`src/shotroute/providers/`](src/shotroute/providers/) | Vendor-specific requests and response normalization |

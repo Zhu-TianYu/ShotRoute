@@ -4,6 +4,13 @@ Local implementation is complete enough for credential-backed acceptance. Live p
 
 本地实现已具备进入账户联调的条件。真实厂商验收仍需用户配置账户凭证和已开通模型 ID。
 
+## Offline Skill acceptance / Skill 离线验收
+
+- Install or unpack the release and confirm there is only one `shotroute/SKILL.md` and both references are present.
+- Give `$shotroute` an unsegmented story: expect shot IDs, contiguous edit timing, individually copyable prompts, and per-shot recommendations in the same delivery when requested.
+- Give it finished prompts: expect original text and boundaries, a recommendation per prompt, and no submission. Check the displayed prompt matches the saved CLI `description` when recording a project.
+- Use mocks for the explicit submission branch and verify the exact stored prompt is passed to the adapter. Do not use live credentials for this acceptance step.
+
 ## Required account configuration / 必需账户配置
 
 - Alibaba: `SHOTROUTE_ALIBABA_API_KEY`, `SHOTROUTE_ALIBABA_WORKSPACE_ID`, `SHOTROUTE_ALIBABA_REGION`.

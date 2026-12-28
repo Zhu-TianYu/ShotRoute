@@ -1,14 +1,8 @@
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$sourceRoot = Join-Path $repoRoot 'skills'
+$source = Join-Path $repoRoot 'skills/shotroute'
 $distRoot = Join-Path $repoRoot 'dist'
 New-Item -ItemType Directory -Force -Path $distRoot | Out-Null
 $archive = Join-Path $distRoot 'shotroute-codex-skills.zip'
-Push-Location $sourceRoot
-try {
-    Compress-Archive -Path @('storyboard-video', 'shot-cost-router') -DestinationPath $archive -Force
-}
-finally {
-    Pop-Location
-}
+Compress-Archive -LiteralPath $source -DestinationPath $archive -Force
 Write-Output $archive

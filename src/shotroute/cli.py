@@ -27,7 +27,9 @@ def _parser() -> argparse.ArgumentParser:
     add = commands.add_parser("add", help="record a shot brief")
     add.add_argument("project", type=Path)
     add.add_argument("--id", required=True)
-    add.add_argument("--description", required=True)
+    prompt = add.add_mutually_exclusive_group(required=True)
+    prompt.add_argument("--description", help="inline shot prompt")
+    prompt.add_argument("--prompt-file", type=Path, help="UTF-8 file containing the exact shot prompt")
     add.add_argument("--duration", type=int)
     listing = commands.add_parser("list", help="list project shots")
     listing.add_argument("project", type=Path)
@@ -139,7 +141,12 @@ def main() -> int:
                 print(f"{model['provider']}\t{model['family']}\t{model['model_id']}\t{label}\tquality={model.get('quality_evidence', 'unknown')}")
             return 0
         if args.command == "shot" and args.shot_command == "add":
-            print(json.dumps(add_shot(args.project, args.id, args.description, args.duration), ensure_ascii=False, indent=2))
+            description = args.description
+            if args.prompt_file is not None:
+                description = args.prompt_file.read_bytes().decode("utf-8-sig")
+                if not description.strip():
+                    raise ValueError("--prompt-file must contain a nonempty prompt")
+            print(json.dumps(add_shot(args.project, args.id, description, args.duration), ensure_ascii=False, indent=2))
             return 0
         if args.command == "shot" and args.shot_command == "list":
             for shot in load_project(args.project)["shots"]:

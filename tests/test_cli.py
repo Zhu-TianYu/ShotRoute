@@ -36,6 +36,49 @@ class CliRouteTests(unittest.TestCase):
         finally:
             shutil.rmtree(project)
 
+    def test_prompt_file_survives_routing_and_is_submitted_verbatim(self):
+        project = self._project()
+        try:
+            prompt = '  定机位，路灯映在积水里。\r\n雨滴落下；不生成文字。\r\n'
+            prompt_file = project / "s02.txt"
+            prompt_file.write_bytes(prompt.encode("utf-8-sig"))
+
+            def run(*args: str) -> int:
+                with patch.object(sys, "argv", ["shotroute", "shot", *args]), contextlib.redirect_stdout(io.StringIO()):
+                    return main()
+
+            with patch.dict("os.environ", {"SHOTROUTE_ALIBABA_REGION": "cn-beijing"}, clear=True), \
+                 patch("shotroute.cli.alibaba.submit", return_value={"task_id": "fixture", "status": "PENDING"}) as submit, \
+                 patch("shotroute.cli.bytedance.submit") as bytedance_submit, \
+                 patch("shotroute.cli.alibaba.get_info", return_value={"api_version": "v1", "region": "cn-beijing", "endpoint": "fixture"}):
+                self.assertEqual(run("add", str(project), "--id", "s02", "--duration", "5", "--prompt-file", str(prompt_file)), 0)
+                self.assertEqual(run("route", str(project), "s02", "--risk", "low", "--audio", "silent"), 0)
+                saved = load_project(project)["shots"][1]
+                self.assertEqual(saved["description"], prompt)
+                self.assertEqual(saved["attempts"], [])
+                submit.assert_not_called()
+                bytedance_submit.assert_not_called()
+
+                self.assertEqual(run("submit", str(project), "s02"), 0)
+                submit.assert_called_once_with(saved["routing"]["model"], prompt, duration=5, ratio="16:9", resolution="720P", audio=False)
+                self.assertEqual(len(load_project(project)["shots"][1]["attempts"]), 1)
+        finally:
+            shutil.rmtree(project)
+
+    def test_blank_prompt_file_is_rejected_without_adding_shot(self):
+        project = self._project()
+        try:
+            prompt_file = project / "blank.txt"
+            prompt_file.write_text(" \n", encoding="utf-8")
+            argv = ["shotroute", "shot", "add", str(project), "--id", "s02", "--prompt-file", str(prompt_file)]
+            errors = io.StringIO()
+            with patch.object(sys, "argv", argv), contextlib.redirect_stderr(errors):
+                self.assertEqual(main(), 2)
+            self.assertIn("nonempty prompt", errors.getvalue())
+            self.assertEqual(len(load_project(project)["shots"]), 1)
+        finally:
+            shutil.rmtree(project)
+
     def test_submit_and_wait_record_attempt_and_local_result(self):
         project = self._project()
         try:

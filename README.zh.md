@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-**把 AI 视频拆成可以逐镜验证的方案，在花钱生成之前看清风险和单次成本。** ShotRoute 由两个 Codex Skill 和一个本地 Python CLI 组成。你可以从一句创意开始，得到可编辑的镜头记录，再决定哪些镜头值得用自己的厂商账户生成。
+**把 AI 视频拆成可以逐镜验证的方案，在花钱生成之前看清风险和单次成本。** ShotRoute 由一个 Codex Skill 和一个本地 Python CLI 组成。你可以从一句创意开始，得到可编辑的镜头记录，再决定哪些镜头值得用自己的厂商账户生成。
 
 ## 它解决什么问题？
 
@@ -11,14 +11,16 @@
 - **价格不等于画质。** 用有出处的单次价格筛选候选，不把报价当成质量证据，也不把某种风格与特定模型强行绑定。
 - **换模型或重试后，很难找回当时的设置。** 在 `project.json` 中保留每个镜头的路由建议、各次生成记录、任务 ID 和本地成品路径。
 
-## 两个 Skill 能做什么？
+## 一个 Skill，两种用法
 
-| Skill | 你提供什么 | 它交付什么 |
-| --- | --- | --- |
-| [`storyboard-video`](skills/storyboard-video/SKILL.md) | 创意 brief：总时长、比例、风格、对白或声音、连续性要求 | 可编辑的分镜方案，包含镜头目的、主体、动作、构图、运镜、时长、连续性和声音要求；建立本地镜头记录，并把每个镜头交给路由 Skill。 |
-| [`shot-cost-router`](skills/shot-cost-router/SKILL.md) | 单个镜头的描述和生成约束 | 低/中/高风险评估、能查到价格的兼容模型建议、单次成本估算及其依据、试生成策略；不提交任务。 |
+只需调用 [`$shotroute`](skills/shotroute/SKILL.md)。它会按输入读取所需参考：
 
-有整段创意时先用第一个；已有分镜，只想评估其中一镜时可以单独用第二个。不使用 Codex 也可以直接运行 CLI。
+| 你手上有什么 | ShotRoute 交付什么 |
+| --- | --- |
+| 故事、剧本或一句创意 | 可编辑分镜和每镜可直接复制的生成提示词，按 [SEALCaM 逐镜写作规则](skills/shotroute/references/storyboard-video.md) 撰写。需要时把风险、模型和单次估价与提示词一起交付。 |
+| 已写好的提示词，或有编号的镜头清单 | [逐镜风险评估、推荐模型和估价](skills/shotroute/references/shot-cost-router.md)。已有成稿默认保留原文和镜头边界；只有镜头提纲时可以补写提示词。 |
+
+你可以复制提示词去平台自己提交，也可以明确让 ShotRoute 用 CLI 提交同一份文本。不使用 Codex 也能单独运行 CLI。
 
 ## 安装
 
@@ -37,32 +39,40 @@ shotroute --help
 
 macOS / Linux 用户克隆并进入仓库后，使用 `python3 -m venv .venv` 和 `source .venv/bin/activate`，再运行 `python -m pip install -e .`。
 
-### 2. 安装 Codex Skills（只用 CLI 可跳过）
+### 2. 安装 Codex Skill（只用 CLI 可跳过）
 
-Windows 用户在仓库根目录运行：
+在仓库根目录的 PowerShell 中任选一种：
 
 ```powershell
-.\scripts\install-codex-skills.ps1
+.\scripts\install-codex-skills.ps1                # 用户级：$HOME/.agents/skills
+.\scripts\install-codex-skills.ps1 -Scope Project # 项目级：本仓库的 .agents/skills
 ```
 
-脚本会把两个 Skill 文件夹复制到 `%USERPROFILE%\.agents\skills`。macOS / Linux 用户可以手动复制：
+macOS / Linux 用户手动复制时，要带上 `references/`：
 
 ```bash
 mkdir -p "$HOME/.agents/skills"
-cp -R skills/storyboard-video skills/shot-cost-router "$HOME/.agents/skills/"
+cp -R skills/shotroute "$HOME/.agents/skills/"
 ```
 
-安装后，新开一个 Codex 会话，并确保其终端可以运行 `shotroute`。如果只想分发 Skill，在 PowerShell 中运行 `./scripts/package-skills.ps1`，会生成 `dist/shotroute-codex-skills.zip`；这个 ZIP 不包含 CLI 安装。
+安装后新开一个 Codex 会话，并确保其终端可以运行 `shotroute`。旧版用户可以备份或移走原来的 `storyboard-video`、`shot-cost-router` 安装副本；新版不再单独分发它们，安装脚本也不会删除已有自定义 Skill。`./scripts/package-skills.ps1` 仍生成 `dist/shotroute-codex-skills.zip`，现在只包含 `shotroute/` 及其参考文件，不包含 CLI。
 
 ## 快速开始：没有 API Key 也能做分镜和路由
 
 ### 在 Codex 中使用
 
 ```text
-请使用 $storyboard-video 和 $shot-cost-router，规划一段 15 秒、16:9 的短片：
-一位旅客在站台等车，看到末班车的车灯靠近后站了起来。
-请创建本地镜头记录，列出镜头 ID、时长、运镜和连续性要求，
-并给出各镜的风险、推荐模型和可查到的单次成本。到分镜和路由为止，不提交生成。
+请用 $shotroute 规划一段 15 秒、16:9 的短片：一位旅客在站台等车，
+看到末班车的车灯靠近后站了起来。
+请给我每镜可直接复制的提示词、风险、推荐模型和单次成本，先不要提交。
+```
+
+已有成稿时：
+
+```text
+请用 $shotroute 帮我选模型：5 秒、720P、16:9、无声。
+我的提示词是「低机位固定特写，雨滴打碎积水中的暖黄路灯倒影」。
+保留原提示词，把它和模型推荐一起发给我，不用重写或提交。
 ```
 
 ### 在终端中使用
@@ -75,6 +85,8 @@ shotroute shot add ./bus-stop-demo --id shot-01 --duration 5 --description "镜�
 shotroute shot route ./bus-stop-demo shot-01 --risk medium --duration 5 --resolution 720P --ratio 16:9 --audio any --currency CNY
 shotroute shot show ./bus-stop-demo shot-01
 ```
+
+完整、多行提示词可以存为 UTF-8 文件，再用 `shotroute shot add ./bus-stop-demo --id shot-02 --duration 5 --prompt-file ./shot-02.txt` 建镜。CLI 会把文件原文保存为镜头描述，提交时也用该文本。如果 Windows 终端使用旧编码，导致中文输出乱码或报错，先运行 `$env:PYTHONUTF8 = "1"`。
 
 `init` 会打印实际创建的目录，后续以该路径为准；不含 ASCII 字母或数字的项目名目前会回退到 `video-project`。路由结果保存在 `bus-stop-demo/project.json`，包括可用时的推荐候选、成本与依据，以及与风险对应的试生成策略。`shotroute models` 展示本地目录中的模型 ID 与价格，不代表账户已开通这些模型。
 
@@ -102,14 +114,15 @@ shotroute shot wait ./bus-stop-demo shot-01
 ## 设计结构
 
 ```text
-创意 brief → storyboard-video → 可编辑的镜头记录
-           → shot-cost-router + 本地模型目录 → 保存推荐
-           → 显式提交 → 厂商任务 → 轮询 → 本地 MP4
+故事 / 剧本 → 拆镜并写逐镜提示词 ┐
+已有提示词 → 保留原文和镜头边界 ─┤
+             本地逐镜评估与路由 ←┘
+             → 提示词 + 推荐 → 自己提交或明确委托 CLI 提交
 ```
 
 | 路径 | 职责 |
 | --- | --- |
-| [`skills/`](skills/) | 两个可分发 Codex Skill 的源文件 |
+| [`skills/shotroute/`](skills/shotroute/) | 唯一分发的 Skill 入口及按需读取的参考 |
 | [`src/shotroute/cli.py`](src/shotroute/cli.py) 与 [`project.py`](src/shotroute/project.py) | CLI 入口、本地项目记录、生成尝试的管理流程 |
 | [`src/shotroute/routing/`](src/shotroute/routing/) 与 [`model_catalog.json`](src/shotroute/model_catalog.json) | 风险规则、兼容性筛选和成本排序，以及带日期的能力、价格和质量证据 |
 | [`src/shotroute/providers/`](src/shotroute/providers/) | 各厂商的请求构造和响应解析 |
