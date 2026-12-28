@@ -20,7 +20,7 @@
 | 故事、剧本或一句创意 | 可编辑分镜和每镜可直接复制的生成提示词，按 [SEALCaM 逐镜写作规则](skills/shotroute/references/storyboard-video.md) 撰写。需要时把风险、模型和单次估价与提示词一起交付。 |
 | 已写好的提示词，或有编号的镜头清单 | [逐镜风险评估、推荐模型和估价](skills/shotroute/references/shot-cost-router.md)。已有成稿默认保留原文和镜头边界；只有镜头提纲时可以补写提示词。 |
 
-你可以复制提示词去平台自己提交，也可以明确让 ShotRoute 用 CLI 提交同一份文本。不用 Agent 也能单独运行 CLI。
+默认在对话里直接给出逐镜提示词和推荐。长稿会先贴第一批完整镜头，回复「继续」就接着往下；想要 Markdown 文件时，再明确要求导出。你可以复制提示词去平台自己提交，也可以明确让 ShotRoute 用 CLI 提交同一份文本。不用 Agent 也能单独运行 CLI。
 
 ## 安装：复制一句话给 Agent
 

@@ -11,7 +11,7 @@
 ## Routing flow
 
 1. A story or script becomes shot records and standalone prompts via the storyboard reference. Existing prompts keep their wording and shot boundaries unless edits are requested.
-2. The Skill assesses each shot and returns the copy-ready prompt with its recommendation. For CLI use, the prompt is persisted as the shot `description` (inline or loaded via `--prompt-file`) and the same text is passed to the provider adapter on explicit submit.
+2. The Skill assesses each shot and returns the copy-ready prompt with its recommendation in chat by default. Long plans can continue in chat batches; file export is opt-in. The CLI stores the exact prompt as the shot `description` (inline or via `--prompt-file`). Chat-only recommendations can use disposable records, while submission or an explicit save uses a durable project.
 3. `shotroute shot route` filters the versioned local model catalog by task/resolution and account region, then compares official per-second list prices in the selected currency.
 4. Cross-currency comparisons require a caller-supplied rate. The CLI never fetches or silently assumes an FX rate.
 5. The cheapest known-price compatible candidate is saved as a recommendation. It is not submitted automatically.

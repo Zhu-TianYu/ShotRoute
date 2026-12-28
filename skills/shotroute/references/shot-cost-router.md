@@ -12,7 +12,7 @@ Use this reference for existing prompts, per-shot recommendations, and CLI submi
 
 ## Record and route
 
-Use the existing project/shot when it already stores the right prompt. Otherwise create a local shot record when needed for routing or CLI use. Save only the text intended for generation in a UTF-8 `.txt` file for each new shot, without code fences, note headings, or routing metadata. Use lowercase CLI shot IDs for new provider records (e.g. `s01`) and map them to the displayed IDs; preserve existing IDs exactly.
+Use an existing project/shot when the user wants to work on that project and it already stores the right prompt. For chat-only recommendations, use a disposable local project if the CLI needs a shot record; do not treat that record as a deliverable. Use durable records when the user asks to save a project or submit a shot. If using `--prompt-file`, write only the text intended for generation in a UTF-8 `.txt` file, without code fences, note headings, or routing metadata. Use lowercase CLI shot IDs for new provider records (e.g. `s01`) and map them to the displayed IDs; preserve existing IDs exactly.
 
 ```text
 shotroute init <project-name>

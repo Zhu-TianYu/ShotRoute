@@ -41,4 +41,4 @@ Example for one shot in a larger plan:
 
 剪辑备注：取前 4 秒；雨声在后期加入。备注不进入提示词。
 
-Before delivery, check shot IDs, edit and generation durations, continuity state, camera/action separation, and which audio is actually meant for the model. Every recommended shot needs a copy-ready prompt, even when the recommended route is “no eligible model found”.
+Before delivery, check shot IDs, edit and generation durations, continuity state, camera/action separation, and which audio is actually meant for the model. Every recommended shot needs a copy-ready prompt, even when the recommended route is “no eligible model found”. Deliver the shot blocks in chat unless the user requests an export. For a long plan, keep the same IDs and timing across batches and start with actual prompts, not just an outline.
