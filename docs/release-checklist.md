@@ -1,0 +1,25 @@
+# MVP release checklist / MVP 发布检查
+
+Local implementation is complete enough for credential-backed acceptance. Live provider acceptance remains pending until the user configures account credentials and enabled model IDs.
+
+本地实现已具备进入账户联调的条件。真实厂商验收仍需用户配置账户凭证和已开通模型 ID。
+
+## Required account configuration / 必需账户配置
+
+- Alibaba: `SHOTROUTE_ALIBABA_API_KEY`, `SHOTROUTE_ALIBABA_WORKSPACE_ID`, `SHOTROUTE_ALIBABA_REGION`.
+- BytePlus: `SHOTROUTE_BYTEDANCE_API_KEY`, `SHOTROUTE_BYTEDANCE_BASE_URL`.
+- Seedance cross-currency routing: set the explicit current conversion on the route command or `SHOTROUTE_USD_TO_CNY`.
+
+## Acceptance sequence / 验收顺序
+
+1. Run `shotroute provider-status` and `shotroute models`.
+2. Create a 5-second simple test shot and run `shotroute shot route ... --risk low --resolution 720P`.
+3. Review provider, exact model ID, price source, currency, and one-attempt estimate.
+4. Submit only the reviewed shot. Record returned task ID and request ID.
+5. Run `shotroute shot wait ...` and verify the MP4 appears in `project/results/<shot-id>/` and is referenced in `project.json`.
+6. Repeat once per provider and once per distinct model request family before marking the adapter accepted.
+7. Record actual regional price and payload behavior if it differs from the dated catalog.
+
+## Current local verification / 当前本地验证
+
+`python -m unittest discover -s tests -v` covers risk classification, route selection, currency handling, model-specific Alibaba payloads, BytePlus task creation request shape, and route persistence without submitting a task.

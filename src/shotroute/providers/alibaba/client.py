@@ -100,6 +100,9 @@ def _body(model: str, prompt: str, *, duration: int, ratio: str, resolution: str
         if name == "wan2.6-t2v":
             parameters["duration"] = duration
             parameters["shot_type"] = "single"
+            parameters["audio"] = audio
+        elif name == "wan2.5-t2v-preview" and not audio:
+            raise ProviderError("wan2.5-t2v-preview does not expose a silent-output switch in this adapter.")
     else:
         raise ProviderError(
             f"Unsupported Alibaba text-to-video model ID: {model}. Supported adapters: Wan 3.0, legacy Wan T2V, HappyWan."
@@ -139,10 +142,3 @@ def get_task(task_id: str) -> dict[str, Any]:
         "request_id": result.get("request_id"),
         "served_model": (output.get("usage") or {}).get("served_model"),
     }
-
-
-
-
-
-
-

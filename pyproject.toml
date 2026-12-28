@@ -14,3 +14,6 @@ shotroute = "shotroute.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+shotroute = ["model_catalog.json"]

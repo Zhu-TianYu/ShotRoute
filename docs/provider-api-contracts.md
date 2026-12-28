@@ -59,6 +59,12 @@ The adapter should preserve model-specific request builders rather than treat al
 
 适配器应为具体 Wan 模型保留独立请求构造逻辑，不能假设所有 Wan 模型参数完全相同。
 
+## Pricing and routing snapshot / 价格与路由快照
+
+Model-specific official list prices are stored with currency, region, resolution, unit, source, and catalog date in `src/shotroute/model_catalog.json`. Route comparisons across CNY and USD require an explicit conversion rate. The estimate is one text-to-video attempt and excludes retries and input media.
+
+按模型、币种、区域、分辨率和秒计价的官方公开价记录在 `src/shotroute/model_catalog.json`，并保留来源与目录日期。人民币和美元候选需要显式汇率才能跨币种比较。估算是一次文生视频费用，不含重试与输入素材费用。
+
 ## Shared implementation requirements / 共用实现要求
 
 1. Store provider, region, product, model ID, API version, task ID, submission time and normalized status per attempt.
@@ -73,7 +79,7 @@ The adapter should preserve model-specific request builders rather than treat al
 - Which BytePlus account region and which enabled Seedance model IDs will be used?
 - Which Alibaba Model Studio region and workspace ID will be used for Wan and HappyWan?
 - Should MVP accept text-only prompts first, or include reference image/video upload immediately?
-- Which enabled Wan/HappyWan/Seedance versions should be shown by default in the local catalog?
+- Verify the account-enabled exact model IDs and region during authenticated acceptance.
 
 ## Official sources / 官方来源
 
@@ -85,7 +91,3 @@ The adapter should preserve model-specific request builders rather than treat al
 - Alibaba Wan 2.7 T2V API: https://help.aliyun.com/en/model-studio/text-to-video-api-reference
 - Alibaba legacy Wan T2V API: https://help.aliyun.com/en/model-studio/legacy-wan-text-to-video-api-reference
 - Alibaba HappyWan API: https://help.aliyun.com/en/model-studio/happywan-video-generation-api-reference
-
-
-
-

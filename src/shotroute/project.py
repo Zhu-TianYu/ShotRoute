@@ -48,7 +48,7 @@ def create_project(parent: Path, name: str) -> Path:
     return path
 
 
-def add_shot(path: Path, shot_id: str, description: str) -> dict[str, Any]:
+def add_shot(path: Path, shot_id: str, description: str, duration_seconds: int | None = None) -> dict[str, Any]:
     data = load_project(path)
     if any(shot["id"] == shot_id for shot in data["shots"]):
         raise ValueError(f"Shot already exists: {shot_id}")
@@ -58,6 +58,7 @@ def add_shot(path: Path, shot_id: str, description: str) -> dict[str, Any]:
         "status": "draft",
         "requirements": {
             "camera": None,
+            "duration_seconds": duration_seconds,
             "subjects": [],
             "action": None,
             "composition": None,
