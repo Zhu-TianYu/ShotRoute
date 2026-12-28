@@ -28,6 +28,7 @@ These instructions apply throughout the repository. Start with [README.md](READM
 
 ## Verification and documentation
 
+- Write documentation and Skill instructions as standalone descriptions of the current workflow. Put the intended behavior in direct terms and update affected examples, checklists, and cross-references together.
 - Run `python -m unittest discover -s tests -v` after installing the CLI. For a source checkout without an editable install, add `src/` to `PYTHONPATH` before running the suite. Keep ordinary tests offline: mock provider HTTP calls and use disposable project directories. Do not submit paid tasks as part of routine verification.
 - Add or update regression tests when changing behavior: cover affected compatibility and cost rules, persisted routing/attempt records, or model-specific request and response shapes. For CLI examples, smoke-test commands on a disposable project without credentials and verify that routing saves a recommendation without adding an attempt.
 - Keep [README.md](README.md) and [README.zh.md](README.zh.md) aligned when changing setup, commands, capabilities, or boundaries. Update the affected Skill and architecture/provider/release docs in the same change when their behavior or acceptance criteria change. Distinguish local mocks from credential-backed acceptance and report the checks actually run.
