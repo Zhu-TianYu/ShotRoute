@@ -2,7 +2,7 @@
 
 ## Product boundary
 
-- Entry: one Codex Skill, `shotroute`. Its storyboard/prompt-writing and routing references are loaded on demand.
+- Entry: one Agent Skill, `shotroute`, for Codex and Claude Code. Its storyboard/prompt-writing and routing references are loaded on demand.
 - Execution: local Python CLI; no web UI in the MVP.
 - Generation unit: one shot per task; full-film assembly is later work.
 - Credentials: user-provided provider keys, kept in shell environment.
@@ -28,7 +28,7 @@ The catalog separates API capabilities, official pricing, and empirical quality 
 - `project.py`: local project and shot records.
 - `cli.py`: route, submit, status, wait, download, model list, and provider configuration commands.
 - `skills/shotroute/`: the public Skill plus the storyboard/prompt and routing references.
-- `scripts/install-codex-skills.ps1`: user- or project-scope Skill installer.
+- [Installation](../README.md#install-by-asking-your-agent) uses a copyable agent request and the repository source.
 
 Provider modules own vendor-specific payloads and task IDs. Shared code owns project persistence, polling flow, and downloads. Each retry is a new attempt and preserves earlier task metadata.
 

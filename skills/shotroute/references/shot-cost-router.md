@@ -21,7 +21,7 @@ shotroute shot route <project> <shot-id> --risk <level> --duration <generation-s
 shotroute shot show <project> <shot-id>
 ```
 
-If `shotroute` is not on PATH but you are in the source checkout, add its `src/` to `PYTHONPATH` and run `python -m shotroute.cli` in place of `shotroute`. On Windows, set `PYTHONUTF8=1` in the running shell if its output encoding cannot handle multilingual text.
+If `shotroute` is not on PATH, first check the current project root for the project-local install at `.venv-shotroute/Scripts/shotroute.exe` (Windows) or `.venv-shotroute/bin/shotroute` (macOS/Linux). If only a source checkout is available, add its `src/` to `PYTHONPATH` and run `python -m shotroute.cli` in place of `shotroute`. On Windows, set `PYTHONUTF8=1` in the running shell if its output encoding cannot handle multilingual text.
 
 Use the directory printed by `init`. `--description` remains available for a short inline prompt. `shot show` lets you check the exact saved `description` and route. If reusing a project and a saved shot has different wording from the chosen prompt, don't submit the stale version or overwrite it silently: record the new text under a new ID and make the mapping explicit. If neither router nor catalog is available, keep the handoff prompt and mark pricing unverified.
 

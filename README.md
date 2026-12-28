@@ -2,7 +2,7 @@
 
 [简体中文](README.zh.md)
 
-**Plan AI video one shot at a time, estimate the cost before submitting, and keep each generation attempt traceable.** ShotRoute combines one Codex Skill with a local Python CLI. Start from a creative brief, turn it into editable shot records, then decide which shots to generate with your own provider account.
+**Plan AI video one shot at a time, estimate the cost before submitting, and keep each generation attempt traceable.** ShotRoute combines one Agent Skill with a local Python CLI. Start from a creative brief, turn it into editable shot records, then decide which shots to generate with your own provider account.
 
 ## What problem does ShotRoute solve?
 
@@ -13,53 +13,30 @@
 
 ## One Skill, two ways to start
 
-Call [`$shotroute`](skills/shotroute/SKILL.md) once. It reads only the references needed for the request:
+Call the [ShotRoute Skill](skills/shotroute/SKILL.md) once: `$shotroute` in Codex or `/shotroute` in Claude Code. It reads only the references needed for the request:
 
 | If you have… | ShotRoute delivers… |
 | --- | --- |
 | A story, script, or rough idea | An editable shot plan and individually copyable prompts, written with the [SEALCaM-based shot guide](skills/shotroute/references/storyboard-video.md). It can recommend a model and estimate cost next to each prompt. |
 | A finished prompt or a numbered shot list | A [risk and cost recommendation](skills/shotroute/references/shot-cost-router.md) for each shot. Finished prompts keep their original wording and boundaries unless you ask for edits; missing prompts can be written for shot briefs. |
 
-You can paste the delivered prompt into a provider yourself or explicitly ask ShotRoute to submit the same text through the CLI. The CLI also works without Codex.
+You can paste the delivered prompt into a provider yourself or explicitly ask ShotRoute to submit the same text through the CLI. The CLI also works without an agent.
 
-## Installation
+## Install by asking your agent
 
-### 1. Install the CLI
+Open **Codex or Claude Code** in the project where you want to use ShotRoute. Copy the paragraph below into chat. The agent handles the platform-specific steps; you don't need to run an installer script.
 
-You need Git and Python 3.11 or newer. These examples use PowerShell and assume you run subsequent commands in the activated shell:
-
-```powershell
-git clone https://github.com/Zhu-TianYu/ShotRoute.git
-cd ShotRoute
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -e .
-shotroute --help
+```text
+Install ShotRoute for this project. Use the local ShotRoute checkout if it already exists; otherwise get the source from https://github.com/Zhu-TianYu/ShotRoute. Copy the entire skills/shotroute folder, including SKILL.md and references/, plus the repository LICENSE into the installed Skill folder. Use .agents/skills/shotroute for Codex or .claude/skills/shotroute for Claude Code, relative to this project root. Preserve existing custom files and leave global settings alone. If Python 3.11+ is available, install the CLI from that source into an isolated .venv-shotroute environment in this project and verify that shotroute --help and shotroute models work from it. If the CLI can't be installed, finish the Skill setup and tell me what is missing. Verify the installed files and report the Skill path, the CLI path if available, and how to invoke the Skill. Do not ask for API keys or submit generation tasks.
 ```
 
-On macOS or Linux, after cloning and entering the repository, use `python3 -m venv .venv` and `source .venv/bin/activate`, then run `python -m pip install -e .`.
-
-### 2. Install the Codex Skill (optional for CLI-only use)
-
-From the repository root in PowerShell, run one of these:
-
-```powershell
-.\scripts\install-codex-skills.ps1                # user scope: $HOME/.agents/skills
-.\scripts\install-codex-skills.ps1 -Scope Project # this repo: .agents/skills
-```
-
-On macOS or Linux, copy the whole folder, including `references/`:
-
-```bash
-mkdir -p "$HOME/.agents/skills"
-cp -R skills/shotroute "$HOME/.agents/skills/"
-```
-
-Start a new Codex session with the CLI available in its shell. If migrating from the previous release, back up or remove your old `storyboard-video` and `shot-cost-router` installations from the relevant skill directory; they are no longer distributed as separate Skills. The installer does not delete existing custom Skills. `./scripts/package-skills.ps1` still creates `dist/shotroute-codex-skills.zip`, containing `shotroute/`, its references, and `LICENSE`, but not the CLI.
+Then use `$shotroute` in Codex or `/shotroute` in Claude Code. The Skill can write prompts without the CLI; local model recommendations and estimates need the CLI or local catalog, and CLI submission needs the CLI. If the new Skill isn't listed, start a fresh session in the same project.
 
 ## Quick start: plan and route without an API key
 
-### In Codex
+### In Codex or Claude Code
+
+For Claude Code, replace `$shotroute` with `/shotroute` in the examples below.
 
 ```text
 Use $shotroute to plan a 15-second, 16:9 scene: a traveler at a bus stop
@@ -75,9 +52,9 @@ Use $shotroute to recommend a model for this 5-second 720P, 16:9 silent shot:
 Keep my prompt unchanged and show it with the recommendation. Do not submit.
 ```
 
-### From the terminal
+### From the terminal (CLI only)
 
-Run this once in a directory that does not already contain a nonempty `bus-stop-demo` project:
+Use the CLI path reported by the installer agent or activate the project virtual environment first. Run this once in a directory that does not already contain a nonempty `bus-stop-demo` project:
 
 ```powershell
 shotroute init "Bus stop demo"
@@ -122,11 +99,11 @@ Existing prompts → preserve prompt text and shot boundaries  ─┤
 
 | Path | Responsibility |
 | --- | --- |
-| [`skills/shotroute/`](skills/shotroute/) | The single distributable Codex Skill and its on-demand references |
+| [`skills/shotroute/`](skills/shotroute/) | The single distributable Agent Skill and its on-demand references |
 | [`src/shotroute/cli.py`](src/shotroute/cli.py) and [`project.py`](src/shotroute/project.py) | CLI entry points, local project records, and the attempt workflow |
 | [`src/shotroute/routing/`](src/shotroute/routing/) and [`model_catalog.json`](src/shotroute/model_catalog.json) | Risk heuristics, compatibility and cost ranking, and dated capability/price/quality records |
 | [`src/shotroute/providers/`](src/shotroute/providers/) | Vendor-specific requests and response normalization |
-| [`scripts/`](scripts/), [`tests/`](tests/), [`docs/`](docs/) | Skill install/package scripts, local tests, and implementation notes |
+| [`tests/`](tests/), [`docs/`](docs/) | Local tests and implementation notes |
 
 See the [architecture notes](docs/architecture.md) and [release checklist](docs/release-checklist.md) for design decisions and acceptance checks.
 

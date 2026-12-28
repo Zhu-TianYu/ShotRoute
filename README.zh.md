@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-**把 AI 视频拆成可以逐镜验证的方案，在花钱生成之前看清风险和单次成本。** ShotRoute 由一个 Codex Skill 和一个本地 Python CLI 组成。你可以从一句创意开始，得到可编辑的镜头记录，再决定哪些镜头值得用自己的厂商账户生成。
+**把 AI 视频拆成可以逐镜验证的方案，在花钱生成之前看清风险和单次成本。** ShotRoute 由一个 Agent Skill 和一个本地 Python CLI 组成。你可以从一句创意开始，得到可编辑的镜头记录，再决定哪些镜头值得用自己的厂商账户生成。
 
 ## 它解决什么问题？
 
@@ -13,53 +13,30 @@
 
 ## 一个 Skill，两种用法
 
-只需调用 [`$shotroute`](skills/shotroute/SKILL.md)。它会按输入读取所需参考：
+只需调用 [ShotRoute Skill](skills/shotroute/SKILL.md)：Codex 用 `$shotroute`，Claude Code 用 `/shotroute`。它会按输入读取所需参考：
 
 | 你手上有什么 | ShotRoute 交付什么 |
 | --- | --- |
 | 故事、剧本或一句创意 | 可编辑分镜和每镜可直接复制的生成提示词，按 [SEALCaM 逐镜写作规则](skills/shotroute/references/storyboard-video.md) 撰写。需要时把风险、模型和单次估价与提示词一起交付。 |
 | 已写好的提示词，或有编号的镜头清单 | [逐镜风险评估、推荐模型和估价](skills/shotroute/references/shot-cost-router.md)。已有成稿默认保留原文和镜头边界；只有镜头提纲时可以补写提示词。 |
 
-你可以复制提示词去平台自己提交，也可以明确让 ShotRoute 用 CLI 提交同一份文本。不使用 Codex 也能单独运行 CLI。
+你可以复制提示词去平台自己提交，也可以明确让 ShotRoute 用 CLI 提交同一份文本。不用 Agent 也能单独运行 CLI。
 
-## 安装
+## 安装：复制一句话给 Agent
 
-### 1. 安装 CLI
+在你想使用 ShotRoute 的项目中打开 **Codex 或 Claude Code**，把下面整段复制到对话里。Agent 会按当前系统执行，你不用选 Windows、Linux 或 macOS 命令，也不用运行安装脚本。
 
-需要 Git 和 Python 3.11 或更新版本。以下示例使用 PowerShell，后续命令在已激活虚拟环境的同一终端运行：
-
-```powershell
-git clone https://github.com/Zhu-TianYu/ShotRoute.git
-cd ShotRoute
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -e .
-shotroute --help
+```text
+请在当前项目安装 ShotRoute。优先使用本地已有的 ShotRoute 源码；没有的话，从 https://github.com/Zhu-TianYu/ShotRoute 获取。把 skills/shotroute 整个目录（包括 SKILL.md 和 references/）复制到当前项目的 Skill 目录，并把源码根目录的 LICENSE 一起放进去：Codex 用 .agents/skills/shotroute，Claude Code 用 .claude/skills/shotroute。保留已有自定义文件，不改全局配置。如果本机有 Python 3.11 或以上，在当前项目的独立 .venv-shotroute 环境中从同一份源码安装 CLI，并验证其中的 shotroute --help 和 shotroute models；CLI 装不上时先装好 Skill，再告诉我缺什么。检查安装文件，告诉我 Skill 路径、可用的 CLI 路径和调用方式。不要索要 API Key，也不要提交生成任务。
 ```
 
-macOS / Linux 用户克隆并进入仓库后，使用 `python3 -m venv .venv` 和 `source .venv/bin/activate`，再运行 `python -m pip install -e .`。
-
-### 2. 安装 Codex Skill（只用 CLI 可跳过）
-
-在仓库根目录的 PowerShell 中任选一种：
-
-```powershell
-.\scripts\install-codex-skills.ps1                # 用户级：$HOME/.agents/skills
-.\scripts\install-codex-skills.ps1 -Scope Project # 项目级：本仓库的 .agents/skills
-```
-
-macOS / Linux 用户手动复制时，要带上 `references/`：
-
-```bash
-mkdir -p "$HOME/.agents/skills"
-cp -R skills/shotroute "$HOME/.agents/skills/"
-```
-
-安装后新开一个 Codex 会话，并确保其终端可以运行 `shotroute`。旧版用户可以备份或移走原来的 `storyboard-video`、`shot-cost-router` 安装副本；新版不再单独分发它们，安装脚本也不会删除已有自定义 Skill。`./scripts/package-skills.ps1` 仍生成 `dist/shotroute-codex-skills.zip`，包含 `shotroute/`、参考文件和 `LICENSE`，不包含 CLI。
+装好后，在 Codex 里用 `$shotroute`，在 Claude Code 里用 `/shotroute`。只写分镜和提示词不需要 CLI；本地推荐和估价需要 CLI 或本地模型目录，通过 CLI 提交则需要装好 CLI。如果列表里还没出现 ShotRoute，在同一项目新开一个会话。
 
 ## 快速开始：没有 API Key 也能做分镜和路由
 
-### 在 Codex 中使用
+### 在 Codex 或 Claude Code 中使用
+
+在 Claude Code 里，把下面示例的 `$shotroute` 换成 `/shotroute`。
 
 ```text
 请用 $shotroute 规划一段 15 秒、16:9 的短片：一位旅客在站台等车，
@@ -75,9 +52,9 @@ cp -R skills/shotroute "$HOME/.agents/skills/"
 保留原提示词，把它和模型推荐一起发给我，不用重写或提交。
 ```
 
-### 在终端中使用
+### 在终端中使用（仅 CLI）
 
-选择一个没有非空 `bus-stop-demo` 目录的位置，运行以下命令一次：
+先使用 Agent 报告的 CLI 路径，或激活项目的虚拟环境。选择一个没有非空 `bus-stop-demo` 目录的位置，运行以下命令一次：
 
 ```powershell
 shotroute init "Bus stop demo"
@@ -126,7 +103,7 @@ shotroute shot wait ./bus-stop-demo shot-01
 | [`src/shotroute/cli.py`](src/shotroute/cli.py) 与 [`project.py`](src/shotroute/project.py) | CLI 入口、本地项目记录、生成尝试的管理流程 |
 | [`src/shotroute/routing/`](src/shotroute/routing/) 与 [`model_catalog.json`](src/shotroute/model_catalog.json) | 风险规则、兼容性筛选和成本排序，以及带日期的能力、价格和质量证据 |
 | [`src/shotroute/providers/`](src/shotroute/providers/) | 各厂商的请求构造和响应解析 |
-| [`scripts/`](scripts/)、[`tests/`](tests/)、[`docs/`](docs/) | Skill 安装与打包、本地测试和技术说明 |
+| [`tests/`](tests/)、[`docs/`](docs/) | 本地测试和技术说明 |
 
 更多设计决策和验收步骤见[架构说明](docs/architecture.md)与[发布验收清单](docs/release-checklist.md)。
 
