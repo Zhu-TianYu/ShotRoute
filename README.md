@@ -2,7 +2,7 @@
 
 Local-first Codex Skills and CLI for planning AI video shots, estimating shot risk, routing to a cost-aware model candidate, and saving generated results.
 
-**Chinese:** [README.zh-CN.md](README.zh-CN.md)
+**Chinese:** [README.zh.md](README.zh.md)
 
 ## MVP
 
