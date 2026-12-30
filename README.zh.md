@@ -17,12 +17,12 @@
 
 | 你手上有什么 | ShotRoute 交付什么 |
 | --- | --- |
-| 故事、剧本或一句创意 | 可编辑分镜和每镜可直接复制的生成提示词，按 [SEALCaM 逐镜写作规则](skills/shotroute/references/storyboard-video.md) 撰写。需要时把风险、模型和单次估价与提示词一起交付。 |
+| 故事、剧本或一句创意 | 固定素材出图提示词、可编辑分镜和逐镜视频提示词，按 [SEALCaM 逐镜写作规则](skills/shotroute/references/storyboard-video.md) 撰写。需要时把风险、模型和单次估价与提示词一起交付。 |
 | 已写好的提示词，或有编号的镜头清单 | [逐镜风险评估、推荐模型和估价](skills/shotroute/references/shot-cost-router.md)。已有成稿默认保留原文和镜头边界；只有镜头提纲时可以补写提示词。 |
 
-规划结果以三列表格一次交付：镜头、可直接复制的提示词、风险难度。提示词默认包含对白和相关声音，画面不生成字幕、说明文字或其他屏幕文字；风险列同时写明低／中／高等级和具体难点。每条提示词涵盖主体与环境、构图、动作、机位与运镜、光线和收尾画面。
+需要统一人物、场景或道具时，先列固定素材，再给尚未制作的参考图各写一条可直接复制的出图提示词。视频规划仍用三列表格：镜头、可直接复制的提示词、风险难度。镜头列注明传图顺序；视频提示词写清开头状态、动作、段内切镜时点和收尾状态。提示词默认包含对白和相关生成声音，画面没有字幕或屏幕文字；风险列写明等级和具体难点。
 
-有衔接关系时，先分清是**从上一镜同一画面继续**（用选定版本实际剪辑出点的图锁定下一镜首帧），还是**切换到新构图**（只参考人物、场景或道具，不锁首帧）。[逐镜参考计划](skills/shotroute/references/storyboard-video.md#plan-cuts-and-picture-references) 单列在提示词表格之后；[厂商传图字段](docs/provider-api-contracts.md#picture-inputs-for-manual-handoff--手动交接的图片输入) 同时适用于手动交接和 CLI 带图提交。
+独立生成的片段默认用普通参考图统一人物、场景和道具。前一段的收尾与后一段的开头要在各自提示词里写清，动作或画面线索能顺着接下去，不依赖上传首尾帧。需要精确接续同一画面时，可以用选定版本的实际剪辑出点锁定下一段首帧。[连续性与参考图交接说明](skills/shotroute/references/storyboard-video.md#plan-cuts-and-picture-references) 区分后期拼接与在段内生成的切镜；[厂商传图字段](docs/provider-api-contracts.md#picture-inputs-for-manual-handoff--手动交接的图片输入) 同时适用于手动交接和 CLI 带图提交。
 
 ## 安装：复制一句话给 Agent
 
